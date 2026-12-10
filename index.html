@@ -1,0 +1,5250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3B2A5A">
+<meta name="description" content="我的费曼十二问题 · 网页原型：选择领域、排序、收集问题、选出十二问">
+<link rel="icon" href="data:,">
+<title>我的费曼十二问题</title>
+<style>
+  :root{
+    --ink:#2A1F3D;
+    --ink-soft:#5F5175;
+    --ink-faint:#8E7FA3;
+    --deep:#3B2A5A;
+    --deep-2:#4C3572;
+    --mid:#6C4F9E;
+    --lav:#B49AD8;
+    --lav-soft:#E9DFF6;
+    --paper:#F7F2F8;
+    --paper-2:#F1E8F5;
+    --cream:#F6F0E8;
+    --peri:#AEB9DF;
+    --blush:#E8CFDF;
+    --line:rgba(58,40,87,.12);
+    --line-strong:rgba(58,40,87,.2);
+    --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+    --danger:#A33B5C;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 800px at 12% 8%, #E7DBF1 0%, transparent 60%),
+      radial-gradient(900px 700px at 88% 92%, #DCE0EE 0%, transparent 55%),
+      #E8E0ED;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button{font-family:inherit;cursor:pointer}
+  button:disabled{cursor:default}
+  input{font-family:inherit}
+  :focus-visible{outline:2px solid var(--mid);outline-offset:2px}
+  .theme-deep :focus-visible{outline-color:var(--lav)}
+
+  #app{
+    position:relative;
+    width:100%;
+    max-width:480px;
+    height:100vh;
+    height:100dvh;
+    margin:0 auto;
+    overflow:hidden;
+    background:var(--paper);
+  }
+  @media (min-width:560px){
+    #app{
+      height:calc(100vh - 56px);
+      height:calc(100dvh - 56px);
+      margin:28px auto;
+      border-radius:40px;
+      box-shadow:0 40px 90px -30px rgba(59,42,90,.5), 0 0 0 1px rgba(255,255,255,.45) inset;
+    }
+  }
+
+  /* ---------- screen shell ---------- */
+  .screen{
+    position:relative;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    animation:screenIn .45s cubic-bezier(.22,.8,.3,1) both;
+  }
+  .screen--instant{animation:none}
+  @keyframes screenIn{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .theme-deep{
+    color:var(--cream);
+    background:linear-gradient(165deg,#30204B 0%,#3B2A5A 52%,#4A346E 100%);
+  }
+  .theme-light{
+    color:var(--ink);
+    background:linear-gradient(180deg,#F8F3F9 0%,#F1E8F5 100%);
+  }
+  .screen-scroll{
+    position:relative;
+    z-index:1;
+    flex:1;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-y:contain;
+    padding:12px 26px 28px;
+  }
+  .topbar{
+    position:relative;
+    z-index:2;
+    flex:none;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding:calc(16px + env(safe-area-inset-top)) 26px 8px;
+  }
+  .topbar--inline{width:100%;padding:0;margin-bottom:0}
+  .brand{
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    font-size:10px;
+    letter-spacing:.3em;
+    font-weight:600;
+    color:rgba(246,240,232,.66);
+  }
+  .brand--dark{color:var(--ink-soft)}
+  .brand-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:linear-gradient(135deg,var(--mid),var(--lav));
+    box-shadow:0 0 0 4px rgba(108,79,158,.14);
+  }
+  .phase-tag,
+  .step{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:11px;
+    letter-spacing:.16em;
+    color:rgba(246,240,232,.45);
+    white-space:nowrap;
+  }
+  .step{color:var(--ink-faint)}
+  .step i{font-style:normal;opacity:.45;margin:0 2px}
+  .theme-deep .step{color:rgba(246,240,232,.5)}
+  .icon-btn{
+    width:42px;height:42px;border-radius:50%;
+    display:grid;place-items:center;
+    border:1px solid var(--line-strong);
+    background:transparent;
+    color:var(--ink-soft);
+    font-size:17px;line-height:1;
+    transition:background .16s ease;
+  }
+  .icon-btn:active{background:rgba(58,40,87,.06)}
+  .theme-deep .icon-btn{border-color:rgba(246,240,232,.24);color:var(--cream)}
+  .theme-deep .icon-btn:active{background:rgba(246,240,232,.08)}
+
+  .eyebrow{
+    margin:0 0 13px;
+    font-size:10.5px;
+    letter-spacing:.3em;
+    font-weight:500;
+    color:rgba(246,240,232,.55);
+    text-transform:uppercase;
+  }
+  .eyebrow--ink{color:var(--ink-faint)}
+  .screen-title{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(26px,7.6vw,33px);
+    line-height:1.42;
+    letter-spacing:.01em;
+    margin:0 0 12px;
+  }
+  .lead{
+    font-size:13.5px;
+    line-height:1.8;
+    color:rgba(246,240,232,.72);
+    margin:0;
+  }
+  .theme-light .lead{color:var(--ink-soft)}
+
+  /* ---------- footer ---------- */
+  .footer{
+    position:relative;
+    z-index:3;
+    flex:none;
+    padding:14px 26px calc(15px + env(safe-area-inset-bottom));
+  }
+  .footer--deep{
+    background:rgba(47,32,73,.97);
+    border-top:1px solid rgba(246,240,232,.08);
+  }
+  .footer--light{
+    background:rgba(247,242,248,.97);
+    border-top:1px solid rgba(58,40,87,.08);
+  }
+  .footer--stack{display:flex;flex-direction:column;gap:9px}
+  .footer-top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:11px;
+  }
+  .footer--stack .footer-top{margin-bottom:11px}
+  .footer-meta{
+    font-size:11px;
+    letter-spacing:.12em;
+    color:rgba(246,240,232,.6);
+    white-space:nowrap;
+  }
+  .footer--light .footer-meta{color:var(--ink-faint)}
+  .footer-hint{
+    flex:1;
+    text-align:right;
+    font-size:11px;
+    line-height:1.5;
+    color:rgba(246,240,232,.45);
+  }
+  .footer--light .footer-hint{color:var(--ink-faint)}
+  .footer-hint.is-error{color:var(--blush)}
+  .footer--light .footer-hint.is-error{color:var(--danger)}
+
+  .btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    width:100%;
+    min-height:56px;
+    padding:16px 20px;
+    border-radius:999px;
+    border:1px solid transparent;
+    font-size:15.5px;
+    letter-spacing:.08em;
+    font-weight:500;
+    transition:transform .16s ease, opacity .16s ease, background .16s ease;
+  }
+  .btn:active{transform:scale(.977)}
+  .btn:disabled{transform:none}
+  .btn--deep{
+    background:linear-gradient(135deg,var(--deep) 0%,var(--deep-2) 58%,#5B4385 100%);
+    color:var(--cream);
+    box-shadow:0 18px 34px -18px rgba(59,42,90,.65);
+  }
+  .btn--deep:disabled{
+    background:rgba(58,40,87,.13);
+    color:rgba(58,40,87,.36);
+    box-shadow:none;
+  }
+  .btn--cream{
+    background:var(--cream);
+    color:var(--deep);
+    box-shadow:0 18px 34px -20px rgba(0,0,0,.55);
+  }
+  .btn--cream:disabled{
+    background:rgba(246,240,232,.16);
+    color:rgba(246,240,232,.35);
+    box-shadow:none;
+  }
+  .btn--ghost{
+    background:rgba(255,255,255,.45);
+    border-color:var(--line);
+    color:var(--ink-soft);
+    font-size:14px;
+    min-height:50px;
+  }
+  .btn--soft{
+    background:rgba(255,255,255,.55);
+    border-color:var(--line);
+    color:var(--ink-soft);
+    font-size:13px;
+    min-height:46px;
+    padding:12px 8px;
+    border-radius:14px;
+  }
+  .btn--soft:disabled{opacity:.45}
+  .footer-pair{display:flex;gap:9px;margin-top:2px}
+  .footer-pair .btn{flex:1}
+  .hub-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .hub-actions .btn{flex:0 1 auto;width:auto;min-height:44px;padding:10px 14px;font-size:12.5px}
+  .hub-actions .link-btn{width:auto;margin:0 0 0 auto;padding:9px 4px;letter-spacing:.1em}
+  .btn-arrow{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:17px;
+    font-weight:400;
+    opacity:.9;
+    transition:transform .2s ease;
+  }
+  .btn:active .btn-arrow{transform:translateX(3px)}
+  .link-btn{
+    display:block;
+    width:100%;
+    margin-top:4px;
+    padding:9px;
+    border:none;
+    background:none;
+    font-size:12px;
+    letter-spacing:.14em;
+    color:var(--ink-faint);
+    text-align:center;
+  }
+  .link-btn--cream{color:rgba(246,240,232,.5)}
+  .footer-links{display:flex;gap:6px}
+  .footer-links .link-btn{flex:1;margin-top:4px;padding:9px 4px}
+
+  /* ---------- watercolor ---------- */
+  .art{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .art span{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(58px);
+    opacity:.5;
+    animation:drift 20s ease-in-out infinite;
+  }
+  .art .a1{width:330px;height:330px;background:#C9B3E8;top:-95px;left:-125px}
+  .art .a2{width:300px;height:300px;background:#A9B9E3;top:36%;right:-145px;animation-delay:-6s}
+  .art .a3{width:320px;height:320px;background:#E6C6DA;bottom:-125px;left:-85px;animation-delay:-12s}
+  .art .a4{width:190px;height:190px;background:#BFD0DC;top:13%;right:9%;opacity:.3;animation-delay:-3s}
+  .theme-deep .art span{opacity:.38}
+  .theme-deep .art .a1{background:#6B4E9E}
+  .theme-deep .art .a2{background:#4F6D9E}
+  .theme-deep .art .a3{background:#8E5F86}
+  .theme-deep .art .a4{background:#7C8FBE;opacity:.2}
+  @keyframes drift{
+    0%,100%{transform:translate3d(0,0,0) scale(1)}
+    50%{transform:translate3d(14px,-20px,0) scale(1.07)}
+  }
+
+  /* ---------- intro ---------- */
+  .intro .screen-scroll{
+    padding-top:calc(18px + env(safe-area-inset-top));
+    padding-bottom:18px;
+  }
+  .intro-hero{position:relative;margin-top:clamp(26px,6vh,54px)}
+  .watermark{
+    position:absolute;
+    top:-80px;right:-14px;
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:225px;
+    line-height:1;
+    color:var(--cream);
+    opacity:.045;
+    pointer-events:none;
+    user-select:none;
+  }
+  .intro-title{
+    position:relative;
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(44px,12.5vw,58px);
+    line-height:1.08;
+    letter-spacing:.02em;
+    margin:0 0 18px;
+    color:var(--cream);
+  }
+  .intro-title em{
+    font-style:normal;
+    background:linear-gradient(100deg,#FBF6EE 10%,#DCCDF0 62%,#B49AD8 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .intro-lead{
+    position:relative;
+    margin:0;
+    font-size:14.5px;
+    line-height:1.8;
+    color:rgba(246,240,232,.78);
+  }
+  .intro-copy{
+    margin:22px 0 0;
+    font-size:13px;
+    line-height:1.85;
+    color:rgba(246,240,232,.62);
+  }
+  .rules-card{
+    margin-top:26px;
+    padding:19px 20px 18px;
+    border-radius:22px;
+    background:rgba(246,240,232,.055);
+    border:1px solid rgba(246,240,232,.12);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+  }
+  .rules-kicker{
+    margin:0 0 14px;
+    font-family:var(--serif);
+    font-size:14px;
+    letter-spacing:.04em;
+    color:rgba(246,240,232,.9);
+  }
+  .rules{
+    list-style:none;
+    margin:0;
+    padding:0;
+    counter-reset:rule;
+  }
+  .rules li{
+    counter-increment:rule;
+    position:relative;
+    padding-left:29px;
+    margin:0 0 11px;
+    font-size:12.5px;
+    line-height:1.7;
+    color:rgba(246,240,232,.7);
+  }
+  .rules li:last-child{margin-bottom:0}
+  .rules li::before{
+    content:counter(rule,decimal-leading-zero);
+    position:absolute;
+    left:0;top:1px;
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:11px;
+    color:var(--lav);
+    opacity:.9;
+  }
+  .scope-note{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    margin-top:20px;
+    padding:15px 17px;
+    border-radius:18px;
+    background:rgba(180,154,216,.1);
+    border:1px solid rgba(180,154,216,.2);
+  }
+  .scope-line{
+    flex:0 0 2px;
+    align-self:stretch;
+    border-radius:2px;
+    background:linear-gradient(180deg,var(--lav),rgba(180,154,216,.1));
+  }
+  .scope-note strong{
+    display:block;
+    font-size:12.5px;
+    font-weight:500;
+    letter-spacing:.03em;
+    color:rgba(246,240,232,.88);
+    margin-bottom:4px;
+  }
+  .scope-note p{
+    margin:0;
+    font-size:11.5px;
+    line-height:1.6;
+    color:rgba(246,240,232,.5);
+  }
+  .privacy-line{
+    margin:18px 0 0;
+    text-align:center;
+    font-size:10.5px;
+    letter-spacing:.16em;
+    color:rgba(246,240,232,.34);
+  }
+  .boot-notice{
+    margin:14px 0 0;
+    padding:11px 14px;
+    border-radius:14px;
+    background:rgba(232,207,223,.12);
+    border:1px solid rgba(232,207,223,.2);
+    font-size:11.5px;
+    line-height:1.6;
+    color:var(--blush);
+  }
+
+  /* ---------- select ---------- */
+  .screen-head{padding-top:8px}
+  .domain-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:24px;
+  }
+  .domain-card{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:flex-end;
+    gap:4px;
+    min-height:92px;
+    padding:16px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.6);
+    color:var(--ink);
+    text-align:left;
+    transition:background .18s ease, color .18s ease, border-color .18s ease, transform .12s ease, box-shadow .18s ease;
+  }
+  .domain-card:active{transform:scale(.98)}
+  .card-check{
+    position:absolute;
+    top:12px;right:12px;
+    width:20px;height:20px;
+    border-radius:50%;
+    border:1.5px solid rgba(58,40,87,.22);
+    display:grid;
+    place-items:center;
+    font-size:10px;
+    line-height:1;
+    color:transparent;
+    transition:all .18s ease;
+  }
+  .card-title{
+    position:relative;
+    z-index:1;
+    font-size:15px;
+    font-weight:500;
+    line-height:1.36;
+    letter-spacing:.01em;
+  }
+  .card-caption{
+    position:relative;
+    z-index:1;
+    font-size:10px;
+    line-height:1.45;
+    color:var(--ink-faint);
+    letter-spacing:.01em;
+  }
+  .domain-card.is-selected{
+    background:linear-gradient(140deg,var(--deep) 0%,var(--deep-2) 62%,#5B4385 100%);
+    border-color:transparent;
+    color:var(--cream);
+    box-shadow:0 16px 30px -20px rgba(59,42,90,.7);
+  }
+  .domain-card.is-selected .card-check{
+    background:var(--cream);
+    border-color:transparent;
+    color:var(--deep);
+  }
+  .domain-card.is-selected .card-caption{color:rgba(246,240,232,.62)}
+  .other-wrap{grid-column:1 / -1}
+  .domain-card--other{
+    width:100%;
+    min-height:74px;
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    border-style:dashed;
+    border-color:rgba(108,79,158,.35);
+    background:rgba(233,223,246,.38);
+  }
+  .domain-card--other .card-check{position:static;flex:0 0 20px}
+  .other-copy{display:flex;flex-direction:column;gap:3px}
+
+  .other-input-wrap{
+    margin-top:10px;
+    padding:13px 15px 12px;
+    border-radius:18px;
+    background:rgba(255,255,255,.76);
+    border:1px solid var(--line);
+    box-shadow:0 10px 24px -22px rgba(59,42,90,.5);
+  }
+  .other-input-wrap.hidden{display:none}
+  .field-label{
+    display:block;
+    margin-bottom:2px;
+    font-size:10.5px;
+    letter-spacing:.14em;
+    color:var(--ink-faint);
+  }
+  .other-input-wrap input{
+    width:100%;
+    padding:8px 0 6px;
+    border:none;
+    outline:none;
+    background:transparent;
+    font-size:16px;
+    line-height:1.4;
+    color:var(--ink);
+  }
+  .other-input-wrap input::placeholder{color:rgba(58,40,87,.28)}
+  .field-error{
+    margin:0;
+    min-height:0;
+    font-size:11px;
+    line-height:1.5;
+    color:var(--danger);
+  }
+  .field-error:empty{display:none}
+
+  .screen.is-editing .footer{display:none}
+
+  /* ---------- rank ---------- */
+  .rank-tip{
+    margin:14px 0 0;
+    font-size:11px;
+    letter-spacing:.08em;
+    color:rgba(246,240,232,.42);
+  }
+  .rank-list{
+    list-style:none;
+    margin:22px 0 4px;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .rank-row{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:center;
+    gap:11px;
+    min-height:66px;
+    padding:10px 11px 10px 16px;
+    border-radius:18px;
+    background:rgba(246,240,232,.07);
+    border:1px solid rgba(246,240,232,.13);
+    transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .rank-row.is-dragging{
+    z-index:6;
+    background:rgba(246,240,232,.16);
+    border-color:rgba(246,240,232,.24);
+    box-shadow:0 22px 40px -20px rgba(0,0,0,.65);
+    transition:none;
+  }
+  .rank-num{
+    flex:0 0 27px;
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:21px;
+    line-height:1;
+    color:var(--lav);
+    opacity:.88;
+  }
+  .rank-name{
+    flex:1;
+    min-width:0;
+    font-family:var(--serif);
+    font-size:16px;
+    line-height:1.42;
+    letter-spacing:.01em;
+    color:var(--cream);
+    word-break:break-word;
+  }
+  .rank-actions{display:flex;align-items:center;gap:3px;flex:none}
+  .rank-move{
+    width:38px;height:44px;
+    border-radius:11px;
+    border:1px solid rgba(246,240,232,.14);
+    background:transparent;
+    color:rgba(246,240,232,.68);
+    font-size:14px;
+    line-height:1;
+    transition:background .15s ease, opacity .15s ease;
+  }
+  .rank-move:active{background:rgba(246,240,232,.1)}
+  .rank-move:disabled{opacity:.22}
+  .drag-handle{
+    width:44px;height:44px;
+    display:grid;
+    place-items:center;
+    border:none;
+    border-radius:12px;
+    background:rgba(246,240,232,.075);
+    cursor:grab;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-touch-callout:none;
+  }
+  .drag-handle:active{cursor:grabbing;background:rgba(246,240,232,.13)}
+  .drag-handle:disabled{opacity:.24;cursor:default}
+  .grip{
+    display:grid;
+    grid-template-columns:repeat(2,3px);
+    grid-auto-rows:3px;
+    gap:3px;
+  }
+  .grip i{
+    display:block;
+    width:3px;height:3px;
+    border-radius:50%;
+    background:rgba(246,240,232,.62);
+  }
+  .rank-list.is-dragging-list .rank-row:not(.is-dragging){will-change:transform}
+  body.is-reordering{user-select:none;-webkit-user-select:none;cursor:grabbing}
+
+  /* ---------- complete ---------- */
+  .summary{
+    margin-top:24px;
+    padding:4px 18px;
+    border-radius:22px;
+    background:rgba(255,255,255,.68);
+    border:1px solid var(--line);
+  }
+  .summary-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .summary-row:last-child{border-bottom:none}
+  .summary-num{
+    flex:0 0 30px;
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:19px;
+    line-height:1;
+    color:var(--mid);
+    opacity:.75;
+  }
+  .summary-name{
+    font-family:var(--serif);
+    font-size:16px;
+    line-height:1.5;
+    color:var(--ink);
+    word-break:break-word;
+  }
+  .next-card{
+    position:relative;
+    margin-top:18px;
+    padding:19px 20px;
+    border-radius:20px;
+    border:1px dashed rgba(108,79,158,.35);
+    background:rgba(233,223,246,.3);
+  }
+  .next-kicker{
+    margin:0 0 8px;
+    font-size:10px;
+    letter-spacing:.24em;
+    color:var(--mid);
+    font-weight:600;
+  }
+  .next-card h3{
+    margin:0 0 7px;
+    font-family:var(--serif);
+    font-size:17px;
+    line-height:1.5;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .next-card p{
+    margin:0;
+    font-size:12px;
+    line-height:1.7;
+    color:var(--ink-soft);
+    padding-right:56px;
+  }
+  .next-badge{
+    position:absolute;
+    top:18px;right:16px;
+    padding:4px 8px;
+    border-radius:999px;
+    background:rgba(108,79,158,.1);
+    border:1px solid rgba(108,79,158,.18);
+    font-size:9px;
+    letter-spacing:.1em;
+    color:var(--mid);
+    white-space:nowrap;
+  }
+  .saved-line{
+    margin:18px 0 0;
+    text-align:center;
+    font-size:10.5px;
+    letter-spacing:.14em;
+    color:var(--ink-faint);
+  }
+
+  /* ---------- workshop hub ---------- */
+  .ws-summary{
+    margin-top:24px;
+    padding:20px;
+    border-radius:24px;
+    background:linear-gradient(145deg,#382654 0%,#4C3572 62%,#5B4385 100%);
+    color:var(--cream);
+    box-shadow:0 20px 40px -24px rgba(59,42,90,.8);
+  }
+  .ws-summary-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .ws-total{
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:46px;
+    line-height:.95;
+    color:var(--cream);
+  }
+  .ws-total-label{
+    margin-left:8px;
+    font-size:11px;
+    letter-spacing:.12em;
+    color:rgba(246,240,232,.6);
+  }
+  .ws-goal{
+    font-size:9.5px;
+    letter-spacing:.16em;
+    color:rgba(246,240,232,.48);
+    white-space:nowrap;
+    padding-bottom:4px;
+  }
+  .ws-bar{
+    height:3px;
+    margin:15px 0 10px;
+    border-radius:2px;
+    background:rgba(246,240,232,.16);
+    overflow:hidden;
+  }
+  .ws-bar i{
+    display:block;
+    height:100%;
+    border-radius:2px;
+    background:linear-gradient(90deg,#C9B3E8,#F6F0E8);
+    transition:width .4s ease;
+  }
+  .ws-summary p{
+    margin:0;
+    font-size:11px;
+    line-height:1.6;
+    letter-spacing:.02em;
+    color:rgba(246,240,232,.58);
+  }
+  .ws-list{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+  .ws-domain{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    padding:13px 14px 13px 16px;
+    border-radius:18px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.7);
+    color:var(--ink);
+    text-align:left;
+    transition:transform .12s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .ws-domain:active{transform:scale(.99)}
+  .ws-domain:hover{border-color:rgba(108,79,158,.28)}
+  .ws-rank{
+    flex:0 0 26px;
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:19px;
+    line-height:1;
+    color:var(--mid);
+    opacity:.7;
+  }
+  .ws-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+  .ws-name{
+    font-family:var(--serif);
+    font-size:15.5px;
+    line-height:1.4;
+    letter-spacing:.01em;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .ws-progress{
+    height:2px;
+    border-radius:2px;
+    background:rgba(58,40,87,.09);
+    overflow:hidden;
+  }
+  .ws-progress i{
+    display:block;
+    height:100%;
+    border-radius:2px;
+    background:linear-gradient(90deg,var(--mid),var(--lav));
+  }
+  .ws-count{
+    flex:0 0 auto;
+    text-align:right;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:12px;
+    line-height:1.35;
+    color:var(--ink-soft);
+  }
+  .ws-count small{
+    display:block;
+    font-family:var(--sans);
+    font-size:8.5px;
+    letter-spacing:.08em;
+    color:var(--ink-faint);
+    margin-top:1px;
+  }
+  .ws-arrow{
+    flex:0 0 auto;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:19px;
+    line-height:1;
+    color:var(--ink-faint);
+  }
+
+  /* ---------- workshop studio ---------- */
+  .studio-progress{
+    height:3px;
+    margin-top:17px;
+    border-radius:2px;
+    background:rgba(58,40,87,.09);
+    overflow:hidden;
+  }
+  .studio-progress i{
+    display:block;
+    height:100%;
+    border-radius:2px;
+    background:linear-gradient(90deg,var(--mid),var(--lav));
+    transition:width .35s ease;
+  }
+  .studio-add{
+    margin-top:22px;
+    padding:18px;
+    border-radius:22px;
+    background:rgba(255,255,255,.72);
+    border:1px solid var(--line);
+    box-shadow:0 14px 30px -26px rgba(59,42,90,.5);
+  }
+  .studio-add-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:11px;
+  }
+  .studio-kicker{
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:.22em;
+    color:var(--mid);
+  }
+  .studio-hint{font-size:10px;letter-spacing:.05em;color:var(--ink-faint)}
+  .mode-tabs{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:4px;
+    padding:4px;
+    border-radius:14px;
+    background:rgba(58,40,87,.06);
+    margin-bottom:16px;
+  }
+  .mode-tab{
+    padding:10px 2px;
+    border:none;
+    border-radius:11px;
+    background:transparent;
+    color:var(--ink-soft);
+    font-size:11px;
+    letter-spacing:.01em;
+    line-height:1.3;
+    transition:background .16s ease, color .16s ease;
+  }
+  .mode-tab.is-active{
+    background:var(--deep);
+    color:var(--cream);
+    box-shadow:0 6px 14px -8px rgba(59,42,90,.7);
+  }
+  .form-block{display:flex;flex-direction:column}
+  .form-block .field-label{margin-bottom:6px}
+  .form-block textarea,
+  .form-block input{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:rgba(255,255,255,.82);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.55;
+    padding:12px 14px;
+    outline:none;
+    transition:border-color .16s ease, box-shadow .16s ease;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+  .form-block textarea{
+    min-height:96px;
+    resize:none;
+  }
+  .form-block input{height:49px}
+  .form-block textarea:focus,
+  .form-block input:focus{
+    border-color:rgba(108,79,158,.55);
+    box-shadow:0 0 0 3px rgba(108,79,158,.08);
+  }
+  .form-meta{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:8px;
+  }
+  .rule-hint{
+    flex:1;
+    font-size:10px;
+    line-height:1.6;
+    color:var(--ink-faint);
+  }
+  #own-count{
+    flex:0 0 auto;
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:10px;
+    color:var(--ink-faint);
+    white-space:nowrap;
+    padding-top:1px;
+  }
+  .form-help{
+    margin:9px 0 12px;
+    font-size:10.5px;
+    line-height:1.65;
+    color:var(--ink-faint);
+  }
+  .form-block .field-error{margin-top:8px}
+  .btn--compact{
+    min-height:50px;
+    margin-top:12px;
+    padding:13px 18px;
+    font-size:14px;
+  }
+  .inline-link{
+    display:block;
+    width:100%;
+    margin:12px 0 0;
+    padding:8px;
+    border:none;
+    background:none;
+    color:var(--mid);
+    font-size:11px;
+    letter-spacing:.04em;
+    line-height:1.5;
+    text-align:center;
+  }
+  .inline-link--left{text-align:left;padding-left:0;margin-top:2px}
+  .template-hint{
+    margin:2px 0 10px;
+    font-size:10.5px;
+    line-height:1.6;
+    color:var(--mid);
+  }
+  .template-refresh{
+    display:block;
+    margin:2px auto 12px;
+    padding:7px 14px;
+    border-radius:999px;
+    border:1px solid rgba(108,79,158,.22);
+    background:rgba(233,223,246,.35);
+    color:var(--mid);
+    font-size:10.5px;
+    letter-spacing:.08em;
+  }
+  .template-list{display:grid;gap:8px;margin:2px 0 10px}
+  .template-card{
+    position:relative;
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    width:100%;
+    padding:12px 14px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.55);
+    color:var(--ink);
+    text-align:left;
+    font-size:13.5px;
+    line-height:1.6;
+    transition:background .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .template-card.is-selected{
+    border-color:var(--mid);
+    background:rgba(233,223,246,.55);
+    box-shadow:0 0 0 1px var(--mid) inset;
+  }
+  .template-card:disabled{opacity:.45;cursor:default}
+  .template-index{
+    flex:0 0 18px;
+    padding-top:2px;
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:11px;
+    color:var(--mid);
+  }
+  .template-text{flex:1;padding-right:34px;word-break:break-word}
+  .template-badge{
+    position:absolute;
+    top:8px;right:10px;
+    font-size:8.5px;
+    letter-spacing:.06em;
+    color:var(--ink-faint);
+  }
+  .bank-list{display:grid;gap:8px}
+  .bank-item{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    width:100%;
+    padding:12px 14px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.55);
+    color:var(--ink);
+    text-align:left;
+    font-size:13.5px;
+    line-height:1.6;
+    transition:background .16s ease, opacity .16s ease;
+  }
+  .bank-item.is-added{
+    opacity:.5;
+    background:rgba(233,223,246,.3);
+    cursor:default;
+  }
+  .bank-text{flex:1;word-break:break-word}
+  .bank-action{
+    flex:0 0 auto;
+    padding-top:1px;
+    font-size:10px;
+    letter-spacing:.05em;
+    color:var(--mid);
+    white-space:nowrap;
+  }
+  .bank-item.is-added .bank-action{color:var(--ink-faint)}
+
+  .collected{
+    margin-top:24px;
+    padding:4px 18px 8px;
+    border-radius:22px;
+    background:rgba(255,255,255,.62);
+    border:1px solid var(--line);
+  }
+  .collected-head{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:14px 0 10px;
+    border-bottom:1px solid var(--line);
+    font-size:10px;
+    letter-spacing:.14em;
+    color:var(--ink-faint);
+  }
+  .q-item{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:15px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .q-item:last-child{border-bottom:none}
+  .q-index{
+    flex:0 0 24px;
+    padding-top:1px;
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:16px;
+    line-height:1.2;
+    color:var(--mid);
+    opacity:.65;
+  }
+  .q-body{flex:1;min-width:0}
+  .q-text{
+    margin:0 0 7px;
+    font-family:var(--serif);
+    font-size:14.5px;
+    line-height:1.65;
+    letter-spacing:.01em;
+    color:var(--ink);
+    word-break:break-word;
+  }
+  .q-mode{
+    display:inline-block;
+    padding:2px 7px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    font-size:8.5px;
+    letter-spacing:.1em;
+    color:var(--ink-faint);
+  }
+  .q-actions{display:flex;flex-direction:column;gap:4px;flex:none}
+  .q-act{
+    width:32px;height:32px;
+    display:grid;
+    place-items:center;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--ink-soft);
+    font-size:13px;
+    line-height:1;
+    transition:background .15s ease;
+  }
+  .q-act:active{background:rgba(58,40,87,.06)}
+  .empty-note{
+    margin:0;
+    padding:18px 0 14px;
+    text-align:center;
+    font-size:11.5px;
+    line-height:1.7;
+    color:var(--ink-faint);
+  }
+  .full-banner{
+    margin-top:22px;
+    padding:19px 20px;
+    border-radius:22px;
+    border:1px dashed rgba(108,79,158,.35);
+    background:rgba(233,223,246,.35);
+  }
+  .full-banner h3{
+    margin:0 0 7px;
+    font-family:var(--serif);
+    font-size:17px;
+    line-height:1.5;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .full-banner p{
+    margin:0 0 14px;
+    font-size:12px;
+    line-height:1.7;
+    color:var(--ink-soft);
+  }
+  .full-banner .btn{max-width:220px}
+
+  /* ---------- editor modal ---------- */
+  .modal-backdrop.modal-backdrop--editor{
+    align-items:flex-start;
+    padding-top:calc(28px + env(safe-area-inset-top));
+  }
+  @media (min-height:700px){
+    .modal-backdrop.modal-backdrop--editor{padding-top:calc(72px + env(safe-area-inset-top));}
+  }
+  .modal--editor{max-width:360px}
+  .modal--editor h3{margin-bottom:12px}
+  #editor-text{
+    width:100%;
+    min-height:122px;
+    padding:12px 14px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:rgba(255,255,255,.82);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.6;
+    outline:none;
+    resize:none;
+  }
+  #editor-text:focus{
+    border-color:rgba(108,79,158,.55);
+    box-shadow:0 0 0 3px rgba(108,79,158,.08);
+  }
+  .editor-meta{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin:8px 0 2px;
+    font-size:9.5px;
+    line-height:1.5;
+    color:var(--ink-faint);
+  }
+  .delete-quote{
+    margin:0 0 18px;
+    padding:12px 14px;
+    border-radius:12px;
+    border-left:2px solid var(--lav);
+    background:rgba(233,223,246,.4);
+    font-family:var(--serif);
+    font-size:13px;
+    line-height:1.7;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- Phase 3: select / edit / summary ---------- */
+  .final-summary-bar{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:22px;
+    padding:16px 18px;
+    border-radius:20px;
+    background:rgba(255,255,255,.7);
+    border:1px solid var(--line);
+  }
+  .final-summary-count{display:flex;align-items:baseline;gap:4px}
+  .final-summary-count span{
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:38px;
+    line-height:1;
+    color:var(--deep);
+  }
+  .final-summary-count em{
+    font-style:normal;
+    font-size:10.5px;
+    letter-spacing:.08em;
+    color:var(--ink-faint);
+  }
+  .final-tools{display:flex;gap:6px;flex-wrap:wrap}
+  .final-tools button{
+    padding:7px 11px;
+    border-radius:999px;
+    border:1px solid rgba(108,79,158,.2);
+    background:rgba(233,223,246,.35);
+    color:var(--mid);
+    font-size:10.5px;
+    letter-spacing:.04em;
+  }
+  .final-tools button:active{background:rgba(233,223,246,.6)}
+  .footer-hint.is-ok{color:var(--mid)}
+  .pick-group{margin-top:22px}
+  .pick-group-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    padding:0 2px 9px;
+  }
+  .pick-domain{
+    font-family:var(--serif);
+    font-size:14.5px;
+    color:var(--ink);
+    letter-spacing:.01em;
+  }
+  .pick-count{
+    font-size:9.5px;
+    letter-spacing:.08em;
+    color:var(--ink-faint);
+    white-space:nowrap;
+  }
+  .pick-list{display:grid;gap:8px}
+  .pick-item{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    width:100%;
+    padding:12px 13px;
+    border-radius:15px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.58);
+    color:var(--ink);
+    text-align:left;
+    font-size:12.5px;
+    line-height:1.6;
+    transition:background .16s ease, color .16s ease, border-color .16s ease;
+  }
+  .pick-check{
+    flex:0 0 19px;
+    width:19px;
+    height:19px;
+    border-radius:50%;
+    border:1.5px solid rgba(58,40,87,.22);
+    display:grid;
+    place-items:center;
+    font-size:10px;
+    color:transparent;
+    margin-top:1px;
+  }
+  .pick-text{flex:1;word-break:break-word}
+  .pick-mode{
+    flex:0 0 auto;
+    font-size:8.5px;
+    letter-spacing:.06em;
+    color:var(--ink-faint);
+    padding-top:1px;
+  }
+  .pick-item.is-selected{
+    background:linear-gradient(135deg,var(--deep),var(--deep-2));
+    border-color:transparent;
+    color:var(--cream);
+    box-shadow:0 12px 24px -18px rgba(59,42,90,.7);
+  }
+  .pick-item.is-selected .pick-check{
+    background:var(--cream);
+    border-color:transparent;
+    color:var(--deep);
+  }
+  .pick-item.is-selected .pick-mode{color:rgba(246,240,232,.55)}
+
+  .edit-links{display:flex;gap:18px;flex-wrap:wrap}
+  .edit-links .inline-link{width:auto;margin-top:0;padding:6px 0}
+  .edit-list{display:flex;flex-direction:column;gap:9px;margin-top:22px}
+  .edit-card{
+    display:flex;
+    align-items:flex-start;
+    gap:11px;
+    padding:14px 13px 14px 15px;
+    border-radius:17px;
+    background:rgba(255,255,255,.68);
+    border:1px solid var(--line);
+  }
+  .edit-num{
+    flex:0 0 27px;
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:17px;
+    line-height:1.25;
+    color:var(--mid);
+    opacity:.75;
+  }
+  .edit-body{flex:1;min-width:0}
+  .edit-text{
+    margin:0 0 7px;
+    font-family:var(--serif);
+    font-size:14.5px;
+    line-height:1.65;
+    color:var(--ink);
+    word-break:break-word;
+  }
+  .edit-card .q-act{flex:none;margin-top:1px}
+
+  .final-cards{display:grid;gap:12px;margin-top:24px}
+  .final-card{
+    border-radius:21px;
+    padding:18px 19px 20px;
+    position:relative;
+    overflow:hidden;
+  }
+  .final-card--light{
+    background:rgba(255,255,255,.72);
+    border:1px solid rgba(58,40,87,.09);
+    color:var(--ink);
+    box-shadow:0 12px 28px -22px rgba(59,42,90,.4);
+  }
+  .final-card--deep{
+    background:linear-gradient(150deg,#382654 0%,#453067 60%,#503A78 100%);
+    color:var(--cream);
+    box-shadow:0 18px 36px -24px rgba(59,42,90,.8);
+  }
+  .final-card--deep::after{
+    content:"";
+    position:absolute;
+    width:140px;height:140px;
+    border-radius:50%;
+    right:-50px;top:-60px;
+    filter:blur(38px);
+    background:#8B6DB5;
+    opacity:.45;
+    pointer-events:none;
+  }
+  .final-card-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .final-card-num{
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:25px;
+    line-height:1;
+    opacity:.4;
+  }
+  .final-card-domain{
+    font-size:9px;
+    letter-spacing:.12em;
+    padding:4px 9px;
+    border-radius:999px;
+    border:1px solid rgba(58,40,87,.16);
+    color:var(--ink-soft);
+  }
+  .final-card--deep .final-card-domain{border-color:rgba(246,240,232,.24);color:rgba(246,240,232,.75)}
+  .final-card-text{
+    position:relative;
+    z-index:1;
+    margin:0;
+    font-family:var(--serif);
+    font-size:16px;
+    line-height:1.7;
+    letter-spacing:.01em;
+  }
+  .final-actions{display:flex;flex-direction:column;gap:9px;margin-top:24px}
+  .next-card--active{
+    border-style:solid;
+    border-color:rgba(108,79,158,.3);
+    background:rgba(233,223,246,.42);
+  }
+  .next-card--active .btn{margin-top:2px}
+  .poster-card-actions{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+  .poster-card-actions .btn{margin-top:0}
+
+  /* ---------- Phase 4: poster / closing ---------- */
+  .btn{text-decoration:none}
+  .poster-preview{
+    max-width:322px;
+    margin:20px auto 0;
+    border-radius:22px;
+    overflow:hidden;
+    border:1px solid var(--line);
+    background:var(--paper);
+    box-shadow:0 24px 50px -32px rgba(59,42,90,.65);
+  }
+  .poster-preview canvas{display:block;width:100%;height:auto}
+  .poster-options{display:flex;flex-direction:column;gap:16px;margin-top:22px}
+  .poster-label{
+    margin:0 0 9px;
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:.18em;
+    color:var(--ink-faint);
+  }
+  .palette-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .palette{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:7px;
+    padding:10px 4px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.55);
+    color:var(--ink-soft);
+    transition:border-color .16s ease, background .16s ease, box-shadow .16s ease;
+  }
+  .palette.is-active{
+    border-color:var(--mid);
+    background:rgba(233,223,246,.55);
+    color:var(--ink);
+    box-shadow:0 0 0 1px var(--mid) inset;
+  }
+  .palette-dots{display:flex;gap:1px}
+  .palette-dots i{display:block;width:10px;height:10px;border-radius:50%}
+  .palette-name{font-size:9.5px;letter-spacing:0}
+  .font-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .font-choice{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    padding:10px 4px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.55);
+    color:var(--ink-soft);
+    transition:border-color .16s ease, background .16s ease, box-shadow .16s ease;
+  }
+  .font-choice.is-active{
+    border-color:var(--mid);
+    background:rgba(233,223,246,.55);
+    color:var(--ink);
+    box-shadow:0 0 0 1px var(--mid) inset;
+  }
+  .font-name{font-size:13px}
+  .font-sample{font-size:10px;color:var(--ink-faint)}
+  .font-serif{font-family:"Songti SC","STSong","Noto Serif SC",serif}
+  .font-sans{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif}
+  .font-kai{font-family:"Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif}
+
+  .closing-wrap{
+    padding-top:clamp(34px,9vh,88px);
+    padding-bottom:40px;
+  }
+  .closing-title{
+    margin:0 0 28px;
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(36px,10vw,46px);
+    line-height:1.2;
+    color:var(--cream);
+  }
+  .closing-text p{
+    margin:0 0 22px;
+    font-family:var(--serif);
+    font-size:15px;
+    line-height:2.05;
+    letter-spacing:.01em;
+    color:rgba(246,240,232,.82);
+  }
+  .closing-text p:last-child{margin-bottom:0}
+  .closing-sign{
+    margin:32px 0 26px;
+    font-size:10px;
+    letter-spacing:.24em;
+    color:rgba(246,240,232,.4);
+  }
+  .closing-actions{display:flex;flex-direction:column;gap:9px}
+  .btn--ghost-cream{
+    background:transparent;
+    border-color:rgba(246,240,232,.3);
+    color:rgba(246,240,232,.82);
+    min-height:50px;
+    font-size:14px;
+  }
+
+  .poster-overlay{
+    position:fixed;
+    inset:0;
+    z-index:160;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+    background:rgba(28,18,43,.76);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    overflow-y:auto;
+    opacity:0;
+    transition:opacity .22s ease;
+  }
+  .poster-overlay.is-open{opacity:1}
+  .poster-sheet{
+    width:100%;
+    max-width:390px;
+    padding:18px 18px 14px;
+    border-radius:24px;
+    background:var(--paper);
+    box-shadow:0 30px 70px -20px rgba(0,0,0,.5);
+    transform:translateY(8px);
+    transition:transform .22s ease;
+  }
+  .poster-overlay.is-open .poster-sheet{transform:translateY(0)}
+  .poster-sheet-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .poster-sheet-head h3{
+    margin:0;
+    font-family:var(--serif);
+    font-size:20px;
+    font-weight:600;
+  }
+  .poster-sheet-head .icon-btn{width:36px;height:36px;font-size:16px}
+  .poster-loading{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    padding:44px 0;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .poster-spinner{
+    width:34px;height:34px;
+    border-radius:50%;
+    border:2px solid rgba(108,79,158,.2);
+    border-top-color:var(--mid);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .poster-result img{
+    display:block;
+    margin:0 auto;
+    width:auto;
+    height:auto;
+    max-width:100%;
+    max-height:58vh;
+    border-radius:14px;
+    box-shadow:0 18px 40px -28px rgba(59,42,90,.7);
+    background:var(--paper-2);
+  }
+  .poster-hint{
+    margin:10px 0 14px;
+    text-align:center;
+    font-size:10.5px;
+    line-height:1.7;
+    color:var(--ink-faint);
+  }
+  .poster-result .btn{margin-top:8px}
+  .poster-result .link-btn{margin-top:2px}
+
+  /* ---------- toast / modal / a11y ---------- */
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:calc(126px + env(safe-area-inset-bottom));
+    z-index:120;
+    max-width:min(80vw,340px);
+    padding:11px 18px;
+    border-radius:999px;
+    background:rgba(42,31,61,.94);
+    color:var(--cream);
+    font-size:12.5px;
+    line-height:1.5;
+    letter-spacing:.03em;
+    text-align:center;
+    box-shadow:0 16px 32px -14px rgba(0,0,0,.5);
+    opacity:0;
+    transform:translate(-50%,10px);
+    pointer-events:none;
+    transition:opacity .22s ease, transform .22s ease;
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+  }
+  .toast.is-show{opacity:1;transform:translate(-50%,0)}
+
+  .modal-backdrop{
+    position:fixed;
+    inset:0;
+    z-index:110;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    background:rgba(28,18,43,.58);
+    backdrop-filter:blur(7px);
+    -webkit-backdrop-filter:blur(7px);
+    opacity:0;
+    transition:opacity .22s ease;
+  }
+  .modal-backdrop.is-open{opacity:1}
+  .modal{
+    width:100%;
+    max-width:340px;
+    padding:24px;
+    border-radius:26px;
+    background:var(--paper);
+    color:var(--ink);
+    box-shadow:0 30px 70px -20px rgba(0,0,0,.5);
+    transform:translateY(8px);
+    transition:transform .22s ease;
+  }
+  .modal-backdrop.is-open .modal{transform:translateY(0)}
+  .modal h3{
+    margin:0 0 8px;
+    font-family:var(--serif);
+    font-size:22px;
+    font-weight:600;
+  }
+  .modal p{
+    margin:0 0 20px;
+    font-size:12.5px;
+    line-height:1.75;
+    color:var(--ink-soft);
+  }
+  .modal-actions{display:flex;gap:9px}
+  .modal-actions .btn{
+    min-height:48px;
+    padding:12px 15px;
+    font-size:13.5px;
+    letter-spacing:.05em;
+  }
+
+  .hidden{display:none !important}
+  .sr-only{
+    position:absolute;
+    width:1px;height:1px;
+    padding:0;margin:-1px;
+    overflow:hidden;
+    clip:rect(0 0 0 0);
+    white-space:nowrap;
+    border:0;
+  }
+
+  @media (max-width:370px){
+    .screen-scroll,.topbar,.footer{padding-left:20px;padding-right:20px}
+    .domain-grid{gap:8px}
+    .domain-card{min-height:86px;padding:14px}
+    .card-title{font-size:14px}
+    .rank-move{width:34px}
+    .drag-handle{width:40px}
+    .intro-title{font-size:42px}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================
+     1. 数据区：领域目录 / 常量
+     ========================================================= */
+  var DOMAINS = [
+    { id: "career",        name: "职业与专业成长" },
+    { id: "health",        name: "健康与运动" },
+    { id: "relationships", name: "人际关系", caption: "家庭 · 伴侣 · 朋友 · 同事" },
+    { id: "hobbies",       name: "爱好" },
+    { id: "finance",       name: "财务目标" },
+    { id: "learning",      name: "学习与新技能" },
+    { id: "contribution",  name: "贡献与影响力" },
+    { id: "resilience",    name: "精神与心理韧性" },
+    { id: "spirituality",  name: "灵性与信仰" },
+    { id: "image",         name: "个人形象管理" },
+    { id: "society",       name: "社会与公共议题" },
+    { id: "worldview",     name: "世界观和价值观" },
+    { id: "other",         name: "其它", custom: true }
+  ];
+
+  var DOMAIN_MAP = {};
+  DOMAINS.forEach(function(d){ DOMAIN_MAP[d.id] = d; });
+
+  /* 本地题库与句式：全部静态数据，不联网、不调用任何模型 */
+  var QUESTION_BANK = {
+    career: {
+      placeholder: "比如：写作 / 管理 / 产品设计",
+      templates: [
+        "我如何让「{方向}」成为未来五年职业成长的主线？",
+        "什么能让「{方向}」在未来五年为我打开更多可能？",
+        "我可能如何把「{方向}」变成真正被认可的专业能力？",
+        "我如何衡量「{方向}」在未来五年是否真的改变了我的职业？",
+        "我如何在「{方向}」上，做出让自己满意、也拿得出手的作品？",
+        "什么会让我在未来五年，愿意持续为「{方向}」投入时间？",
+        "我可能如何让「{方向}」与我想成为的那个人更接近？",
+        "我如何判断「{方向}」值得成为未来五年的重点？"
+      ],
+      questions: [
+        "我如何在未来五年，成为某个领域里真正被信任的专业者？",
+        "什么能让我的工作在未来五年持续带来成长，而不只是收入？",
+        "我可能如何从「完成任务」走向「创造价值」？",
+        "我如何找到愿意在未来五年长期投入的职业主线？",
+        "什么会让我在五年后回看时，觉得这段职业没有白走？",
+        "我可能如何在工作里保留更多自主权？",
+        "我如何把一次失败或停滞，变成职业转向的线索？",
+        "什么能让我与优秀的人一起，做出真正有意义的事？"
+      ]
+    },
+    health: {
+      placeholder: "比如：跑步 / 睡眠 / 力量训练",
+      templates: [
+        "我如何让「{方向}」成为未来五年真正持续的习惯？",
+        "什么能让「{方向}」在未来五年持续滋养我的身体和精力？",
+        "我可能如何把「{方向}」融入未来五年的日常生活？",
+        "我如何衡量「{方向}」在未来五年是否真的在改变我？",
+        "我如何在忙碌的时候，仍然愿意为「{方向}」留出一点时间？",
+        "什么会让我在「{方向}」里，感到身体和心都更轻一点？",
+        "我可能如何把「{方向}」变成一种不靠意志力的自我照顾？",
+        "我如何让「{方向}」在未来五年，成为精力的来源而不是负担？"
+      ],
+      questions: [
+        "我如何让身体在未来五年成为支撑生活的基础，而不是被忽略的部分？",
+        "什么能让我愿意长期坚持一项运动，而不靠意志力硬撑？",
+        "我可能如何把睡眠真正变成恢复，而不是一天的结束？",
+        "我如何建立一套在未来五年持续滋养自己的饮食习惯？",
+        "什么能让我更早听见身体发出的信号？",
+        "我可能如何让运动成为和自己相处的方式？",
+        "我如何把健康安排进忙碌的生活，而不总排到最后？",
+        "什么能让我在未来五年拥有更稳定、更充沛的精力？"
+      ]
+    },
+    relationships: {
+      placeholder: "比如：与家人相处 / 深度倾听",
+      templates: [
+        "我如何让「{方向}」在未来五年成为更深的连接？",
+        "什么能让「{方向}」在未来五年持续滋养我的人际关系？",
+        "我可能如何把「{方向}」融入与家人、伴侣、朋友的日常？",
+        "我如何知道「{方向}」让未来五年的关系变得更好？",
+        "我如何在「{方向}」里，更诚实地表达自己的需要？",
+        "什么能让「{方向}」在未来五年，变成彼此都更自在的关系？",
+        "我可能如何为「{方向}」留出真正专注、不被打断的时间？",
+        "我如何判断「{方向}」让一段关系变得更真实，而不只是更热闹？"
+      ],
+      questions: [
+        "我如何在未来五年，与重要的人建立更深、更真实的连接？",
+        "什么能让我更好地听见家人、伴侣和朋友真正想说的话？",
+        "我可能如何在关系里既保持亲近，也保留自己？",
+        "我如何修复一段对我重要、但已经疏远的关系？",
+        "什么能让我成为别人生命里更温和、更有力量的存在？",
+        "我可能如何把「关心」变成对方真正需要的方式？",
+        "我如何让关系在冲突之后变得更深，而不是更远？",
+        "什么能让我为重要的人留出真正在场的时间？"
+      ]
+    },
+    hobbies: {
+      placeholder: "比如：摄影 / 陶艺 / 徒步",
+      templates: [
+        "我如何让「{方向}」成为未来五年真正陪伴我的爱好？",
+        "什么能让「{方向}」在未来五年不断带给我新鲜感？",
+        "我可能如何把「{方向}」变成生活里稳定的快乐来源？",
+        "我如何为「{方向}」留出未来五年真正属于它的时间？",
+        "我如何在「{方向}」里，重新找回不带目的的好奇？",
+        "什么能让「{方向}」在未来五年，持续给我新的发现？",
+        "我可能如何让「{方向}」成为我和别人连接的一种方式？",
+        "我如何为「{方向}」留出一块不被打扰的时间？"
+      ],
+      questions: [
+        "我如何把真正喜欢的爱好，留在未来五年的生活里？",
+        "什么能让一件小事持续带给我快乐，而不变成新的任务？",
+        "我可能如何为一门爱好留出稳定而不内疚的时间？",
+        "我如何把「偶尔做做」变成「生活的一部分」？",
+        "什么爱好能让我忘记时间，并感到自己真正活着？",
+        "我可能如何在未来五年，把一个爱好走得更深？",
+        "我如何让爱好成为休息，而不是另一种自我要求？",
+        "什么能让我找到愿意一起分享爱好的人？"
+      ]
+    },
+    finance: {
+      placeholder: "比如：储蓄 / 投资 / 减少负债",
+      templates: [
+        "我如何让「{方向}」成为未来五年财务更稳健的一步？",
+        "什么能让「{方向}」在未来五年为我换来更多选择权？",
+        "我可能如何把「{方向}」变成可持续的财务习惯？",
+        "我如何判断「{方向}」在未来五年真的改善了我的财务？",
+        "我如何在「{方向}」上，做出更符合长期价值的选择？",
+        "什么能让我在面对「{方向}」时，少一点焦虑，多一点掌控？",
+        "我可能如何让「{方向}」成为未来五年更可持续的习惯？",
+        "我如何判断「{方向}」真的在为我换来想要的生活？"
+      ],
+      questions: [
+        "我如何积累足够的钱，在未来五年真正拥有选择权？",
+        "什么能让储蓄成为一种温和而持续的习惯？",
+        "我可能如何更清楚地知道，自己把钱花在了真正重视的事情上？",
+        "我如何为未来的自己留下一份安全感？",
+        "什么能让我在不牺牲当下生活的前提下，为长期目标做准备？",
+        "我可能如何让财务计划在意外来临时仍然站得住？",
+        "我如何让「赚钱」与「想要的生活」逐渐对齐？",
+        "什么能让我在未来五年，减少对金钱的焦虑？"
+      ]
+    },
+    learning: {
+      placeholder: "比如：编程 / 英语 / 演讲",
+      templates: [
+        "我如何让「{方向}」成为未来五年最重要的学习主线？",
+        "什么能让「{方向}」在未来五年真正变成我的能力？",
+        "我可能如何把「{方向}」融入每天的成长？",
+        "我如何证明自己真的学会了「{方向}」？",
+        "我如何在「{方向}」上，找到适合自己的学习节奏？",
+        "什么能让「{方向}」从「知道」变成真正的能力？",
+        "我可能如何把「{方向}」用到真实的问题里？",
+        "我如何判断「{方向}」值得在未来五年持续投入？"
+      ],
+      questions: [
+        "我如何找到未来五年最想深入学习的方向？",
+        "什么能让学习真正变成能力，而不只是收藏知识？",
+        "我可能如何让一项新技能在未来五年持续为我打开机会？",
+        "我如何把学习嵌进忙碌的日常？",
+        "什么能让我在遇到困难时仍然愿意学下去？",
+        "我可能如何判断自己真的学会了，而不只是「知道了」？",
+        "我如何把一次跨界学习变成新的方向？",
+        "什么能让我在未来五年，成为一个更自在的学习者？"
+      ]
+    },
+    contribution: {
+      placeholder: "比如：支教 / 开源 / 社区服务",
+      templates: [
+        "我如何让「{方向}」在未来五年为他人带来真实的改变？",
+        "什么能让「{方向}」成为我长期贡献的方式？",
+        "我可能如何让「{方向}」的影响慢慢扩大？",
+        "我如何判断「{方向}」是别人真正需要的？",
+        "我如何在「{方向}」里，找到自己真正能长期做的那一小块？",
+        "什么能让「{方向}」的善意，变成对方真正需要的帮助？",
+        "我可能如何让「{方向}」与我的日常能力和资源结合？",
+        "我如何判断「{方向}」值得我用未来五年去坚持？"
+      ],
+      questions: [
+        "我如何为未来五年最关心的那个问题，带来真实的改变？",
+        "什么能让我的能力真正帮到别人？",
+        "我可能如何在看不到即时回报时，仍然愿意持续贡献？",
+        "我如何从身边的小事开始，慢慢扩大自己的影响？",
+        "什么能让我留下的痕迹，比我存在的时间更长一点？",
+        "我可能如何判断自己的贡献，是对方真正需要的？",
+        "我如何让影响力更温和、更长久？",
+        "什么能把「想做点什么」变成具体的行动？"
+      ]
+    },
+    resilience: {
+      placeholder: "比如：冥想 / 写日记 / 情绪调节",
+      templates: [
+        "我如何让「{方向}」帮助我在未来五年更稳地面对波动？",
+        "什么能让「{方向}」成为我内在力量的一部分？",
+        "我可能如何把「{方向}」变成日常的心理练习？",
+        "我如何知道「{方向}」真的让我在未来五年更有韧性？",
+        "我如何在「{方向}」里，练习对自己更温和一点？",
+        "什么能让我在「{方向}」遇到停滞时，仍然愿意继续？",
+        "我可能如何把「{方向}」变成每天几分钟的稳定练习？",
+        "我如何判断「{方向}」真的让我更有韧性？"
+      ],
+      questions: [
+        "我如何在未来五年的不确定里，保持内在的稳定？",
+        "什么能让我在压力来临时，仍然听见自己的声音？",
+        "我可能如何把情绪当作信息，而不是敌人？",
+        "我如何建立一套属于自己的恢复方式？",
+        "什么能让我在失败之后，仍然愿意再试一次？",
+        "我可能如何区分「需要休息」和「需要坚持」？",
+        "我如何让平静成为一种可以练习的能力？",
+        "什么能让我在未来五年，拥有更柔韧的心理力量？"
+      ]
+    },
+    spirituality: {
+      placeholder: "比如：阅读 / 冥想 / 亲近自然",
+      templates: [
+        "我如何让「{方向}」在未来五年更贴近我真正相信的东西？",
+        "什么能让「{方向}」帮助我理解自己与世界的关系？",
+        "我可能如何把「{方向}」融入安静而持续的实践？",
+        "我如何分辨「{方向}」是否真的在滋养我？",
+        "我如何在「{方向}」里，留出听见内心的空间？",
+        "什么能让「{方向}」帮助我面对那些没有答案的问题？",
+        "我可能如何让「{方向}」成为日常里安静的仪式？",
+        "我如何判断「{方向}」是否真的在滋养我的精神？"
+      ],
+      questions: [
+        "我如何更靠近一种真正相信的意义或信念？",
+        "什么能让我在忙碌中仍然记得自己真正相信什么？",
+        "我可能如何为自己留出安静、内省的时间？",
+        "我如何把信仰或灵性实践融入日常？",
+        "什么能让我更理解自己与世界的关系？",
+        "我可能如何分辨哪些声音来自内心，哪些来自外界？",
+        "我如何在困难时，仍然感到被某种更大的东西支撑？",
+        "什么能让精神生活不只是偶尔的感动？"
+      ]
+    },
+    image: {
+      placeholder: "比如：穿搭 / 体态 / 表达",
+      templates: [
+        "我如何让「{方向}」在未来五年更诚实地呈现我自己？",
+        "什么能让「{方向}」成为我自信的一部分，而不是负担？",
+        "我可能如何把「{方向}」融入日常的自我照顾？",
+        "我如何知道「{方向}」让我在未来五年更自在？",
+        "我如何在「{方向}」里，更自在地做自己？",
+        "什么能让「{方向}」成为自我表达，而不是自我审查？",
+        "我可能如何把「{方向}」变成一种温柔的日常照顾？",
+        "我如何判断「{方向}」让我更接近想成为的自己？"
+      ],
+      questions: [
+        "我如何在未来五年，以更接近自己的状态出现在别人面前？",
+        "什么能让我在外表与内在上，都更接近想成为的自己？",
+        "我可能如何把形象管理变成自我照顾，而不是自我评判？",
+        "我如何找到真正适合自己的风格？",
+        "什么能让我在重要场合更自信、更自在？",
+        "我可能如何让穿着、姿态与表达更诚实地呈现我？",
+        "我如何把「在意形象」与「接纳自己」放在一起？",
+        "什么能让我在未来五年，更少被别人的眼光左右？"
+      ]
+    },
+    society: {
+      placeholder: "比如：环保 / 教育公平 / 社区",
+      templates: [
+        "我如何让「{方向}」在未来五年成为我参与公共生活的方式？",
+        "什么能让「{方向}」带来真实而持续的社会影响？",
+        "我可能如何从身边开始，推动「{方向}」？",
+        "我如何判断「{方向}」在未来五年真的带来了改变？",
+        "我如何在「{方向}」里，找到自己可以持续参与的位置？",
+        "什么能让「{方向}」从一次关心，变成长期行动？",
+        "我可能如何与「{方向}」相关的社区建立连接？",
+        "我如何判断「{方向}」真的让身边发生了什么改变？"
+      ],
+      questions: [
+        "我如何在未来五年，更认真地参与自己关心的公共议题？",
+        "什么能让我从一个关注者，变成真正的参与者？",
+        "我可能如何在自己的社区里，做一件具体的小事？",
+        "我如何理解自己在社会中的位置与责任？",
+        "什么能让我的行动对身边的人产生真实影响？",
+        "我可能如何面对复杂议题时，保持耐心与开放？",
+        "我如何把一次愤怒或同情，转化成持续的行动？",
+        "什么能让我在未来五年，为公共生活留下一点改变？"
+      ]
+    },
+    worldview: {
+      placeholder: "比如：金钱观 / 成功 / 自由",
+      templates: [
+        "我如何让「{方向}」在未来五年帮助我看清世界？",
+        "什么能让「{方向}」成为我判断与选择的一部分？",
+        "我可能如何检验并更新我对「{方向}」的理解？",
+        "我如何知道「{方向}」真的在塑造我看世界的方式？",
+        "我如何在「{方向}」里，检验自己真正相信的东西？",
+        "什么能让我在「{方向}」上，看见自己没看见的那一面？",
+        "我可能如何把「{方向}」变成日常选择的一部分？",
+        "我如何判断「{方向}」值得我重新思考？"
+      ],
+      questions: [
+        "我如何重新检验那些自己习以为常的看法？",
+        "什么能帮助我看清自己真正重视的价值？",
+        "我可能如何在不同观点之间保持开放，而不失去判断？",
+        "我如何把价值观落实为日常选择？",
+        "什么能让我更理解世界的另一面？",
+        "我可能如何分辨「我想要的」和「别人期待我想要的」？",
+        "我如何在价值冲突时，仍然保持诚实？",
+        "什么能让我的世界观随着经历继续生长？"
+      ]
+    },
+    other: {
+      placeholder: "比如：写作与表达 / 社区营造",
+      templates: [
+        "我如何让「{方向}」在未来五年真正成为生活的一部分？",
+        "什么能让「{方向}」在未来五年持续带给我意义？",
+        "我可能如何把「{方向}」融入到未来五年的日常？",
+        "我如何衡量「{方向}」在未来五年是否真的重要？",
+        "我如何在「{方向}」里，找到真正属于自己的节奏？",
+        "什么能让「{方向}」在未来五年，持续带给我新鲜的感受？",
+        "我可能如何把「{方向}」变成和别人分享的一件事？",
+        "我如何判断「{方向}」是否值得我继续投入？"
+      ],
+      questions: [
+        "我如何在未来五年，更深入地探索「{领域}」？",
+        "什么能让「{领域}」在未来五年真正滋养我？",
+        "我可能如何把「{领域}」变成生活里长期的一部分？",
+        "我如何判断「{领域}」对我是否真的重要？",
+        "什么会让我愿意在未来五年，持续为「{领域}」投入时间？",
+        "我可能如何从最小的行动开始，靠近「{领域}」？",
+        "我如何让「{领域}」与未来五年的其他目标相互支持？",
+        "什么能让我在「{领域}」里，成为更想成为的自己？"
+      ]
+    }
+  };
+
+  /* 本地关键词 → 主题标签；用于给方向生成排序，不联网、不调用模型 */
+  var KEYWORD_TAGS = {
+    career: ["职业", "工作", "事业", "专业", "升职", "管理", "产品", "职场"],
+    growth: ["成长", "进步", "提升", "发展"],
+    opportunity: ["机会", "可能", "转型", "跨界", "尝试", "打开"],
+    skill: ["技能", "能力", "训练", "学会"],
+    measure: ["衡量", "判断", "检验", "结果", "改变", "知道"],
+    craft: ["作品", "创作", "产品", "打磨", "写作", "表达"],
+    motivation: ["动力", "热情", "热爱", "喜欢", "愿意", "坚持"],
+    identity: ["成为", "身份", "自我", "自己"],
+    priority: ["重要", "优先", "重点", "取舍", "专注", "聚焦"],
+    body: ["跑步", "健身", "运动", "身体", "力量", "瑜伽", "睡眠", "饮食", "健康", "精力"],
+    energy: ["精力", "体力", "能量", "滋养"],
+    habit: ["习惯", "坚持", "持续", "每天", "日常", "长期", "重复", "运动", "健身", "跑步"],
+    daily: ["日常", "每天", "生活", "时间"],
+    health: ["健康", "身体", "睡眠", "饮食", "体检", "生病"],
+    balance: ["平衡", "轻松", "节奏", "不内耗", "自在"],
+    connection: ["关系", "连接", "家人", "伴侣", "朋友", "陪伴", "亲密", "分享"],
+    communication: ["沟通", "表达", "倾听", "说话", "理解", "需要"],
+    expression: ["表达", "写作", "说话", "呈现", "分享", "作品"],
+    repair: ["修复", "和好", "冲突", "疏远", "道歉"],
+    joy: ["快乐", "开心", "喜欢", "热爱", "乐趣", "满意", "享受"],
+    curiosity: ["好奇", "探索", "新鲜", "发现", "尝试"],
+    play: ["玩", "乐趣", "轻松", "游戏"],
+    money: ["钱", "金钱", "储蓄", "投资", "理财", "收入", "负债", "财务", "花"],
+    freedom: ["自由", "选择权", "掌控", "自在"],
+    values: ["价值", "价值观", "相信", "原则", "重要"],
+    security: ["安全", "保障", "稳定", "安心"],
+    mind: ["心理", "情绪", "内心", "压力", "焦虑", "平静", "精神", "韧性"],
+    learning: ["学习", "阅读", "课程", "知识"],
+    direction: ["方向", "目标"],
+    practice: ["练习", "实践", "应用", "刻意", "行动"],
+    contribution: ["贡献", "帮助", "公益", "志愿", "影响", "改变"],
+    meaning: ["意义", "价值", "为什么"],
+    focus: ["专注", "聚焦", "一小块", "重点"],
+    empathy: ["理解", "对方", "需要", "善意", "听见"],
+    integration: ["结合", "融入", "整合", "日常"],
+    resilience: ["韧性", "恢复", "挫折", "坚持", "继续"],
+    inner: ["内心", "内省", "安静", "独处"],
+    emotion: ["情绪", "感受"],
+    recovery: ["恢复", "休息", "修复", "喘"],
+    care: ["照顾", "善待", "温和", "关怀"],
+    spirit: ["信仰", "灵性", "精神", "修行", "信念", "意义"],
+    silence: ["安静", "独处", "静", "沉默"],
+    acceptance: ["接纳", "没有答案", "不确定", "开放"],
+    ritual: ["仪式", "日常", "习惯"],
+    image: ["形象", "外表", "穿搭", "风格", "体态", "呈现"],
+    confidence: ["自信", "自在", "从容", "满意"],
+    society: ["社会", "公共", "议题", "政策", "社区"],
+    participation: ["参与", "行动", "公共", "加入"],
+    community: ["社区", "群体", "身边", "一起"],
+    action: ["行动", "参与", "开始", "做"],
+    impact: ["影响", "改变", "痕迹", "留下"],
+    worldview: ["世界观", "看法", "世界", "观点"],
+    reflection: ["反思", "思考", "检验", "回看"],
+    open: ["开放", "不同观点", "视角", "新"],
+    perspective: ["视角", "另一面", "看见", "发现"]
+  };
+
+  /* 海报配色与字体：全部本地 */
+  var POSTER_THEMES = {
+    monet: {
+      id: "monet", name: "莫奈紫",
+      paper: "#F7F2F8", paper2: "#EFE5F4",
+      deep: "#3B2A5A", deep2: "#4C3572",
+      mid: "#6C4F9E", lav: "#B49AD8", cream: "#F6F0E8",
+      ink: "#2A1F3D", line: "rgba(59,42,90,0.14)",
+      cardLight: "#FCFAFD",
+      swatches: ["#3B2A5A", "#6C4F9E", "#B49AD8", "#E9DFF6"]
+    },
+    dusk: {
+      id: "dusk", name: "暮蓝",
+      paper: "#F2F5F8", paper2: "#E6EDF3",
+      deep: "#2E3A55", deep2: "#405273",
+      mid: "#506A8C", lav: "#A9BCD4", cream: "#F5F1E8",
+      ink: "#23303F", line: "rgba(46,58,85,0.14)",
+      cardLight: "#FBFCFD",
+      swatches: ["#2E3A55", "#506A8C", "#A9BCD4", "#E6EDF3"]
+    },
+    sage: {
+      id: "sage", name: "鼠尾草",
+      paper: "#F3F5EF", paper2: "#E7ECDF",
+      deep: "#3D4A3A", deep2: "#52634D",
+      mid: "#6F8468", lav: "#B9C8AE", cream: "#F8F4E9",
+      ink: "#2A3128", line: "rgba(61,74,58,0.14)",
+      cardLight: "#FCFDF9",
+      swatches: ["#3D4A3A", "#6F8468", "#B9C8AE", "#E7ECDF"]
+    },
+    sand: {
+      id: "sand", name: "暖沙",
+      paper: "#F8F3EC", paper2: "#F0E6D9",
+      deep: "#5A4233", deep2: "#705441",
+      mid: "#9A7355", lav: "#D9BFA4", cream: "#FBF6ED",
+      ink: "#3B2C22", line: "rgba(90,66,51,0.14)",
+      cardLight: "#FDFAF5",
+      swatches: ["#5A4233", "#9A7355", "#D9BFA4", "#F0E6D9"]
+    },
+    rose: {
+      id: "rose", name: "玫瑰",
+      paper: "#F9F1F3", paper2: "#F1E2E7",
+      deep: "#5A2F43", deep2: "#734054",
+      mid: "#9A5F76", lav: "#D8AFC0", cream: "#FAF3EC",
+      ink: "#3A2230", line: "rgba(90,47,67,0.14)",
+      cardLight: "#FDF9FB",
+      swatches: ["#5A2F43", "#9A5F76", "#D8AFC0", "#F1E2E7"]
+    },
+    ink: {
+      id: "ink", name: "黛蓝",
+      paper: "#F0F3F7", paper2: "#E1E8F0",
+      deep: "#22344D", deep2: "#304863",
+      mid: "#4C6685", lav: "#A3B7CE", cream: "#F4EFE4",
+      ink: "#1D2A3D", line: "rgba(34,52,77,0.14)",
+      cardLight: "#FAFCFE",
+      swatches: ["#22344D", "#4C6685", "#A3B7CE", "#E1E8F0"]
+    },
+    olive: {
+      id: "olive", name: "橄榄",
+      paper: "#F4F4EC", paper2: "#E8E9DB",
+      deep: "#3F4A2E", deep2: "#55633F",
+      mid: "#74845A", lav: "#B7C49A", cream: "#F9F5E8",
+      ink: "#2C3322", line: "rgba(63,74,46,0.14)",
+      cardLight: "#FCFDF6",
+      swatches: ["#3F4A2E", "#74845A", "#B7C49A", "#E8E9DB"]
+    },
+    clay: {
+      id: "clay", name: "陶土",
+      paper: "#F8F0EA", paper2: "#F0E0D4",
+      deep: "#5C3527", deep2: "#744635",
+      mid: "#9C6650", lav: "#D6B39C", cream: "#FBF5EB",
+      ink: "#3C241A", line: "rgba(92,53,39,0.14)",
+      cardLight: "#FDFAF6",
+      swatches: ["#5C3527", "#9C6650", "#D6B39C", "#F0E0D4"]
+    },
+    mist: {
+      id: "mist", name: "雾灰",
+      paper: "#F4F3F6", paper2: "#E7E4EC",
+      deep: "#3C3648", deep2: "#514A5F",
+      mid: "#746B87", lav: "#BDB4C9", cream: "#F7F3EC",
+      ink: "#2B2635", line: "rgba(60,54,72,0.14)",
+      cardLight: "#FCFBFD",
+      swatches: ["#3C3648", "#746B87", "#BDB4C9", "#E7E4EC"]
+    },
+    lake: {
+      id: "lake", name: "湖水",
+      paper: "#EEF5F4", paper2: "#DDEBE9",
+      deep: "#23413F", deep2: "#305653",
+      mid: "#4E7772", lav: "#9EC1BB", cream: "#F4F1E6",
+      ink: "#1E3432", line: "rgba(35,65,63,0.14)",
+      cardLight: "#FAFDFC",
+      swatches: ["#23413F", "#4E7772", "#9EC1BB", "#DDEBE9"]
+    }
+  };
+  var POSTER_THEME_IDS = ["monet", "dusk", "sage", "sand", "rose", "ink", "olive", "clay", "mist", "lake"];
+
+  var POSTER_FONTS = {
+    serif: {
+      id: "serif", name: "宋体",
+      stack: '"Songti SC","STSong","Noto Serif SC",serif'
+    },
+    sans: {
+      id: "sans", name: "黑体",
+      stack: '"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif'
+    },
+    kai: {
+      id: "kai", name: "楷体",
+      stack: '"Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif'
+    }
+  };
+  var POSTER_FONT_IDS = ["serif", "sans", "kai"];
+
+  var STORAGE_KEY = "feynman12.app.v1";
+  var SCHEMA_VERSION = 4;
+  var MAX_LABEL = 20;
+  var MAX_QUESTIONS = 12;
+  var MAX_QUESTION_LENGTH = 90;
+  var MAX_DIRECTION = 20;
+  var RESERVED = (function(){
+    var set = { "其它": true };
+    DOMAINS.forEach(function(d){
+      if(d.custom) return;
+      set[labelKey(d.name)] = true;
+      if(d.caption) set[labelKey(d.caption)] = true;
+    });
+    return set;
+  })();
+
+  /* =========================================================
+     2. 纯逻辑区
+     ========================================================= */
+  function freshPhase1(){
+    return {
+      status: "not_started",
+      lastStep: "intro",
+      selectedDomainIds: [],
+      customLabel: "",
+      completedAt: null
+    };
+  }
+
+  function freshPhase2(){
+    return {
+      status: "not_started",
+      lastDomainId: null,
+      draftsByDomain: {},
+      updatedAt: null
+    };
+  }
+
+  function freshPhase3(){
+    return {
+      status: "not_started",
+      mode: "select",
+      selectedIds: [],
+      updatedAt: null
+    };
+  }
+
+  function freshPhase4(){
+    return {
+      status: "not_started",
+      themeId: "monet",
+      fontId: "serif",
+      updatedAt: null
+    };
+  }
+
+  function freshState(){
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      savedAt: null,
+      phase1: freshPhase1(),
+      phase2: freshPhase2(),
+      phase3: freshPhase3(),
+      phase4: freshPhase4(),
+      phase5: null
+    };
+  }
+
+  function normalizeLabel(value){
+    return String(value == null ? "" : value).replace(/\s+/g, " ").trim();
+  }
+
+  function labelKey(value){
+    return normalizeLabel(value).toLowerCase().replace(/\s+/g, "");
+  }
+
+  var questionSeq = 0;
+
+  function newQuestionId(){
+    questionSeq += 1;
+    return "q_" + Date.now().toString(36) + "_" + questionSeq;
+  }
+
+  function questionKey(value){
+    return normalizeLabel(value)
+      .toLowerCase()
+      .replace(/[\s？?。！!，,、；;：:「」“”"'（）()《》<>]/g, "");
+  }
+
+  function validateLabel(value){
+    var label = normalizeLabel(value);
+    if(!label) return { ok: false, reason: "empty", message: "请填写一个领域名称" };
+    if(label.length > MAX_LABEL) return { ok: false, reason: "long", message: "最多 " + MAX_LABEL + " 个字" };
+    if(RESERVED[labelKey(label)]) return { ok: false, reason: "duplicate", message: "这个名称已经是一个领域了，换一个吧" };
+    return { ok: true, reason: "", message: "", label: label };
+  }
+
+  function normalizePhase2(raw, phase1){
+    var fresh = freshPhase2();
+    if(!raw || typeof raw !== "object") return fresh;
+
+    var source = (raw.draftsByDomain && typeof raw.draftsByDomain === "object")
+      ? raw.draftsByDomain
+      : {};
+    var drafts = {};
+    var total = 0;
+    var seenIds = {};
+
+    DOMAINS.forEach(function(domain){
+      var list = Array.isArray(source[domain.id]) ? source[domain.id] : [];
+      var normalized = [];
+      var seenTexts = {};
+      list.forEach(function(item){
+        if(!item || typeof item !== "object" || normalized.length >= MAX_QUESTIONS) return;
+        var text = normalizeLabel(item.text).slice(0, MAX_QUESTION_LENGTH);
+        if(!text) return;
+        var key = questionKey(text);
+        if(seenTexts[key]) return;
+        seenTexts[key] = true;
+        var id = (typeof item.id === "string" && item.id && !seenIds[item.id])
+          ? item.id
+          : newQuestionId();
+        seenIds[id] = true;
+        var mode = (item.mode === "B" || item.mode === "C") ? item.mode : "A";
+        normalized.push({
+          id: id,
+          text: text,
+          mode: mode,
+          sourceId: typeof item.sourceId === "string" ? item.sourceId : null,
+          direction: typeof item.direction === "string"
+            ? normalizeLabel(item.direction).slice(0, MAX_DIRECTION)
+            : null,
+          templateId: typeof item.templateId === "string" ? item.templateId : null,
+          createdAt: typeof item.createdAt === "string" ? item.createdAt : null
+        });
+      });
+      if(normalized.length){
+        drafts[domain.id] = normalized;
+        total += normalized.length;
+      }
+    });
+
+    var status = raw.status === "in_progress" ? "in_progress" : "not_started";
+    if(total > 0) status = "in_progress";
+
+    var lastDomainId = (typeof raw.lastDomainId === "string" &&
+      DOMAIN_MAP[raw.lastDomainId] &&
+      phase1.selectedDomainIds.indexOf(raw.lastDomainId) !== -1)
+      ? raw.lastDomainId
+      : null;
+
+    return {
+      status: status,
+      lastDomainId: lastDomainId,
+      draftsByDomain: drafts,
+      updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : null
+    };
+  }
+
+  function draftIdsFor(phase1, phase2){
+    var ids = [];
+    phase1.selectedDomainIds.forEach(function(domainId){
+      var list = phase2.draftsByDomain[domainId] || [];
+      list.forEach(function(q){ ids.push(q.id); });
+    });
+    return ids;
+  }
+
+  function normalizePhase3(raw, phase1, phase2){
+    var fresh = freshPhase3();
+    if(!raw || typeof raw !== "object") return fresh;
+
+    var order = {};
+    var all = {};
+    var idx = 0;
+    draftIdsFor(phase1, phase2).forEach(function(id){
+      all[id] = true;
+      order[id] = idx;
+      idx += 1;
+    });
+    var total = idx;
+
+    var ids = [];
+    if(Array.isArray(raw.selectedIds)){
+      raw.selectedIds.forEach(function(id){
+        if(typeof id === "string" && all[id] && ids.indexOf(id) === -1) ids.push(id);
+      });
+    }
+    ids.sort(function(a, b){ return (order[a] || 0) - (order[b] || 0); });
+    ids = ids.slice(0, 12);
+
+    var status = (raw.status === "in_progress" || raw.status === "complete") ? raw.status : "not_started";
+    var mode = (raw.mode === "edit" || raw.mode === "summary") ? raw.mode : "select";
+
+    if(ids.length > 0 && status === "not_started") status = "in_progress";
+    if(ids.length !== 12 || total < 12){
+      if(status === "complete") status = "in_progress";
+      if(mode !== "select") mode = "select";
+    }
+    if(mode !== "select" && status === "not_started") status = "in_progress";
+    if(ids.length === 0 && mode !== "select"){
+      mode = "select";
+      if(status === "complete") status = "in_progress";
+    }
+    if(status === "complete" && mode !== "summary") mode = "summary";
+    if(mode === "summary" && status !== "complete"){
+      mode = (ids.length === 12) ? "edit" : "select";
+    }
+
+    return {
+      status: status,
+      mode: mode,
+      selectedIds: ids,
+      updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : null
+    };
+  }
+
+  function normalizePhase4(raw, phase3){
+    var fresh = freshPhase4();
+    if(phase3.status !== "complete") return fresh;
+    if(!raw || typeof raw !== "object") return fresh;
+
+    var status = (raw.status === "in_progress" || raw.status === "complete")
+      ? raw.status
+      : "not_started";
+    var themeId = POSTER_THEMES[raw.themeId] ? raw.themeId : "monet";
+    var fontId = POSTER_FONTS[raw.fontId] ? raw.fontId : "serif";
+
+    return {
+      status: status,
+      themeId: themeId,
+      fontId: fontId,
+      updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : null
+    };
+  }
+
+  function normalizeState(raw){
+    if(!raw || typeof raw !== "object") return null;
+    var p = (raw.phase1 && typeof raw.phase1 === "object") ? raw.phase1 : {};
+    var ids = [];
+    if(Array.isArray(p.selectedDomainIds)){
+      p.selectedDomainIds.forEach(function(id){
+        if(typeof id === "string" && DOMAIN_MAP[id] && ids.indexOf(id) === -1) ids.push(id);
+      });
+    }
+    var label = typeof p.customLabel === "string"
+      ? normalizeLabel(p.customLabel).slice(0, MAX_LABEL)
+      : "";
+    var status = (p.status === "in_progress" || p.status === "complete") ? p.status : "not_started";
+    var lastStep = (p.lastStep === "select" || p.lastStep === "rank" || p.lastStep === "complete")
+      ? p.lastStep
+      : "intro";
+    var completedAt = typeof p.completedAt === "string" ? p.completedAt : null;
+    var otherSelected = ids.indexOf("other") !== -1;
+    var labelOk = !otherSelected || validateLabel(label).ok;
+
+    if(ids.length === 0){
+      if(status === "complete") status = "in_progress";
+      if(lastStep === "rank" || lastStep === "complete") lastStep = "select";
+      if(status === "in_progress" && lastStep === "intro") lastStep = "select";
+    }
+    if(!labelOk){
+      if(status === "complete") status = "in_progress";
+      if(lastStep === "rank" || lastStep === "complete") lastStep = "select";
+    }
+    if(status === "complete"){
+      if(ids.length === 0 || !labelOk){
+        status = "in_progress";
+        lastStep = "select";
+      }else{
+        lastStep = "complete";
+      }
+    }
+    if(status === "not_started" && ids.length > 0) status = "in_progress";
+
+    var phase1 = {
+      status: status,
+      lastStep: lastStep,
+      selectedDomainIds: ids,
+      customLabel: label,
+      completedAt: completedAt
+    };
+
+    var phase2 = normalizePhase2(raw.phase2, phase1);
+    var phase3 = normalizePhase3(raw.phase3, phase1, phase2);
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      savedAt: typeof raw.savedAt === "string" ? raw.savedAt : null,
+      phase1: phase1,
+      phase2: phase2,
+      phase3: phase3,
+      phase4: normalizePhase4(raw.phase4, phase3),
+      phase5: raw.phase5 == null ? null : raw.phase5
+    };
+  }
+
+  function domainName(id){
+    var d = DOMAIN_MAP[id];
+    if(!d) return "";
+    if(id === "other") return normalizeLabel(state.phase1.customLabel) || "其它";
+    return d.name;
+  }
+
+  function canAdvance(){
+    var p = state.phase1;
+    if(!p.selectedDomainIds.length) return false;
+    if(p.selectedDomainIds.indexOf("other") !== -1 && !validateLabel(p.customLabel).ok) return false;
+    return true;
+  }
+
+  function bankFor(domainId){
+    return QUESTION_BANK[domainId] || QUESTION_BANK.other;
+  }
+
+  function draftsFor(domainId){
+    return state.phase2.draftsByDomain[domainId] || [];
+  }
+
+  function countFor(domainId){
+    return draftsFor(domainId).length;
+  }
+
+  function visibleTotal(){
+    var total = 0;
+    state.phase1.selectedDomainIds.forEach(function(id){
+      total += draftsFor(id).length;
+    });
+    return total;
+  }
+
+  function hasQuestionText(domainId, text){
+    var key = questionKey(text);
+    return draftsFor(domainId).some(function(q){
+      return questionKey(q.text) === key;
+    });
+  }
+
+  function bankSourceId(domainId, index){
+    return domainId + "#" + index;
+  }
+
+  function hasSource(domainId, sourceId){
+    return draftsFor(domainId).some(function(q){
+      return q.sourceId === sourceId;
+    });
+  }
+
+  function hasTemplate(domainId, templateId, direction){
+    var d = normalizeLabel(direction);
+    return draftsFor(domainId).some(function(q){
+      return q.templateId === String(templateId) &&
+        normalizeLabel(q.direction || "") === d;
+    });
+  }
+
+  function findQuestion(domainId, qid){
+    var list = draftsFor(domainId);
+    for(var i = 0; i < list.length; i++){
+      if(list[i].id === qid) return list[i];
+    }
+    return null;
+  }
+
+  function formatTemplate(template, direction){
+    var d = normalizeLabel(direction);
+    return template.replace(/\{方向\}/g, d || "你的方向");
+  }
+
+  function formatBankQuestion(text, domainId){
+    var name = domainId === "other"
+      ? (normalizeLabel(state.phase1.customLabel) || "这个领域")
+      : domainName(domainId);
+    return text.replace(/\{领域\}/g, name);
+  }
+
+  function modeLabel(mode){
+    if(mode === "B") return "方向生成";
+    if(mode === "C") return "题库";
+    return "自己写";
+  }
+
+  function textTags(text){
+    var s = String(text || "").toLowerCase();
+    var tags = {};
+    Object.keys(KEYWORD_TAGS).forEach(function(tag){
+      var words = KEYWORD_TAGS[tag];
+      for(var i = 0; i < words.length; i++){
+        if(s.indexOf(words[i]) !== -1){ tags[tag] = true; break; }
+      }
+    });
+    return tags;
+  }
+
+  function scoreTemplate(template, direction){
+    var directionTags = textTags(direction);
+    var templateTags = textTags(String(template).replace(/\{方向\}/g, " "));
+    var score = 0;
+    Object.keys(directionTags).forEach(function(tag){
+      if(templateTags[tag]) score += 1;
+    });
+    return score;
+  }
+
+  function rankedTemplateIndices(bank, direction, offset){
+    var scored = bank.templates.map(function(tpl, i){
+      return { i: i, score: scoreTemplate(tpl, direction) };
+    });
+    scored.sort(function(a, b){
+      if(b.score !== a.score) return b.score - a.score;
+      return a.i - b.i;
+    });
+    var n = scored.length;
+    if(!n) return [];
+    var start = ((offset % n) + n) % n;
+    var rotated = scored.slice(start).concat(scored.slice(0, start));
+    return rotated.slice(0, Math.min(TEMPLATE_WINDOW, n)).map(function(item){ return item.i; });
+  }
+
+  function templateHintText(direction){
+    var d = normalizeLabel(direction);
+    if(!d) return "写下一个方向，句式会跟着变化；也可以换一组。";
+    return "已根据「" + d + "」优先推荐；也可以换一组。";
+  }
+
+  function templateCardsHtml(domainId, bank, indices){
+    return indices.map(function(i){
+      var preview = formatTemplate(bank.templates[i], studioDirection);
+      var added = hasTemplate(domainId, i, studioDirection) || hasQuestionText(domainId, preview);
+      var isSel = studioTemplateId === String(i);
+      return '<button type="button" class="template-card' + (isSel ? ' is-selected' : '') + '" data-template="' + i + '"' + (added ? ' disabled' : '') + '>' +
+        '<span class="template-index">' + pad(i + 1) + '</span>' +
+        '<span class="template-text">' + esc(preview) + '</span>' +
+        (added ? '<span class="template-badge">已收集</span>' : '') +
+      '</button>';
+    }).join("");
+  }
+
+  function updateTemplateTexts(domainId){
+    var bank = bankFor(domainId);
+    app.querySelectorAll(".template-card").forEach(function(card){
+      var i = parseInt(card.getAttribute("data-template"), 10);
+      var tpl = bank.templates[i];
+      if(!tpl) return;
+      var textEl = card.querySelector(".template-text");
+      if(textEl) textEl.textContent = formatTemplate(tpl, studioDirection);
+    });
+    updateGeneratedButton(domainId);
+  }
+
+  function refreshTemplateList(domainId){
+    var list = document.getElementById("template-list");
+    if(!list) return;
+    var bank = bankFor(domainId);
+    var indices = rankedTemplateIndices(bank, studioDirection, studioTemplateOffset);
+    if(studioTemplateId !== null && indices.indexOf(Number(studioTemplateId)) === -1){
+      studioTemplateId = null;
+    }
+    list.innerHTML = templateCardsHtml(domainId, bank, indices);
+    var hint = document.getElementById("template-hint");
+    if(hint) hint.textContent = templateHintText(studioDirection);
+    updateGeneratedButton(domainId);
+  }
+
+  function allCandidates(){
+    var list = [];
+    state.phase1.selectedDomainIds.forEach(function(domainId){
+      var name = domainName(domainId);
+      draftsFor(domainId).forEach(function(q){
+        list.push({
+          id: q.id,
+          domainId: domainId,
+          domainName: name,
+          text: q.text,
+          mode: q.mode
+        });
+      });
+    });
+    return list;
+  }
+
+  function candidateOrderMap(){
+    var map = {};
+    allCandidates().forEach(function(c, i){ map[c.id] = i; });
+    return map;
+  }
+
+  function selectedCandidates(){
+    var map = {};
+    allCandidates().forEach(function(c){ map[c.id] = c; });
+    return state.phase3.selectedIds.map(function(id){ return map[id]; }).filter(Boolean);
+  }
+
+  function allCandidateIds(){
+    return allCandidates().map(function(c){ return c.id; });
+  }
+
+  function sortSelectedIds(ids){
+    var order = candidateOrderMap();
+    return ids.slice().sort(function(a, b){
+      var ia = order[a] === undefined ? 1e9 : order[a];
+      var ib = order[b] === undefined ? 1e9 : order[b];
+      return ia - ib;
+    });
+  }
+
+  function autoSelectIds(){
+    var groups = [];
+    state.phase1.selectedDomainIds.forEach(function(domainId){
+      var list = draftsFor(domainId);
+      if(list.length) groups.push(list.map(function(q){ return q.id; }));
+    });
+
+    var selected = [];
+    groups.forEach(function(group){
+      if(selected.length < 12) selected.push(group[0]);
+    });
+
+    var round = 1;
+    var added = true;
+    while(selected.length < 12 && added){
+      added = false;
+      for(var gi = 0; gi < groups.length && selected.length < 12; gi++){
+        if(groups[gi][round]){
+          selected.push(groups[gi][round]);
+          added = true;
+        }
+      }
+      round += 1;
+      if(round > 60) break;
+    }
+
+    if(selected.length < 12){
+      allCandidates().forEach(function(c){
+        if(selected.length < 12 && selected.indexOf(c.id) === -1) selected.push(c.id);
+      });
+    }
+    return sortSelectedIds(selected.slice(0, 12));
+  }
+
+  function reconcilePhase3(){
+    if(!state.phase3) return;
+    var valid = {};
+    allCandidates().forEach(function(c){ valid[c.id] = true; });
+
+    var seen = {};
+    var clean = [];
+    state.phase3.selectedIds.forEach(function(id){
+      if(valid[id] && !seen[id]){ seen[id] = true; clean.push(id); }
+    });
+    clean = sortSelectedIds(clean).slice(0, 12);
+
+    var changed = clean.length !== state.phase3.selectedIds.length ||
+      clean.some(function(id, i){ return id !== state.phase3.selectedIds[i]; });
+    if(changed) state.phase3.selectedIds = clean;
+
+    var total = visibleTotal();
+    var invalid = clean.length !== 12 || total < 12;
+
+    if(state.phase3.status === "complete" && invalid){
+      state.phase3.status = "in_progress";
+      if(state.phase3.mode !== "select") state.phase3.mode = "select";
+      changed = true;
+    }
+    if(invalid && state.phase3.mode !== "select"){
+      state.phase3.mode = "select";
+      changed = true;
+    }
+    if(clean.length > 0 && state.phase3.status === "not_started"){
+      state.phase3.status = "in_progress";
+      changed = true;
+    }
+    if(clean.length === 0 && state.phase3.status === "complete"){
+      state.phase3.status = "in_progress";
+      state.phase3.mode = "select";
+      changed = true;
+    }
+    if(state.phase3.status === "complete" && state.phase3.mode !== "summary"){
+      state.phase3.mode = "summary";
+      changed = true;
+    }
+    if(state.phase3.mode === "summary" && state.phase3.status !== "complete"){
+      state.phase3.mode = (clean.length === 12) ? "edit" : "select";
+      changed = true;
+    }
+    if(changed){
+      state.phase3.updatedAt = new Date().toISOString();
+      invalidatePoster();
+      save();
+    }
+  }
+
+  function moveItem(arr, from, to){
+    if(from === to || from < 0 || to < 0 || from >= arr.length || to >= arr.length) return arr;
+    var item = arr.splice(from, 1)[0];
+    arr.splice(to, 0, item);
+    return arr;
+  }
+
+  function computeTargetIndex(mids, from, pointerContentY){
+    var count = 0;
+    for(var i = 0; i < mids.length; i++){
+      if(i === from) continue;
+      if(mids[i] < pointerContentY) count += 1;
+    }
+    return Math.max(0, Math.min(mids.length - 1, count));
+  }
+
+  /* =========================================================
+     3. 存储适配区
+     ========================================================= */
+  var storageOk = true;
+  var storageWarned = false;
+  var bootNotice = "";
+
+  function readStoredState(){
+    var raw = null;
+    try{
+      raw = window.localStorage.getItem(STORAGE_KEY);
+    }catch(e){
+      storageOk = false;
+      return {
+        state: freshState(),
+        notice: "当前浏览器无法保存进度，关闭页面后本次数据会丢失。"
+      };
+    }
+    if(!raw) return { state: freshState(), notice: "" };
+    try{
+      var parsed = JSON.parse(raw);
+      var normalized = normalizeState(parsed);
+      if(!normalized){
+        return { state: freshState(), notice: "本地进度格式异常，已从新开始。" };
+      }
+      return { state: normalized, notice: "" };
+    }catch(e){
+      return { state: freshState(), notice: "本地进度读取失败，已从新开始。" };
+    }
+  }
+
+  function save(){
+    state.savedAt = new Date().toISOString();
+    try{
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      storageOk = true;
+    }catch(e){
+      storageOk = false;
+      if(!storageWarned){
+        storageWarned = true;
+        showToast("无法保存进度，本次仍可继续");
+      }
+    }
+  }
+
+  function saveSoon(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 350);
+  }
+
+  function clearStorage(){
+    try{ window.localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  }
+
+  /* =========================================================
+     4. 应用状态
+     ========================================================= */
+  var state;
+  var saveTimer = null;
+  var otherTouched = false;
+  var focusAfterRender = null;
+  var dragState = null;
+  var toastTimer = null;
+  var modalReturnFocus = null;
+  var app = document.getElementById("app");
+  var live = document.getElementById("live");
+
+  var studioDomainId = null;
+  var studioMode = "C";
+  var studioDraftText = "";
+  var studioDirection = "";
+  var studioTemplateId = null;
+  var studioTemplateOffset = 0;
+  var templateRankTimer = null;
+  var TEMPLATE_WINDOW = 4;
+
+  /* =========================================================
+     5. DOM 工具
+     ========================================================= */
+  function esc(value){
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function(ch){
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[ch];
+    });
+  }
+
+  function pad(n){
+    return String(n).padStart(2, "0");
+  }
+
+  function announce(msg){
+    if(!live) return;
+    live.textContent = "";
+    window.setTimeout(function(){ live.textContent = msg; }, 30);
+  }
+
+  function showToast(msg){
+    var el = document.getElementById("app-toast");
+    if(!el){
+      el = document.createElement("div");
+      el.id = "app-toast";
+      el.className = "toast";
+      el.setAttribute("role", "status");
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add("is-show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("is-show"); }, 2200);
+  }
+
+  function artHtml(){
+    return '<div class="art" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span><span class="a4"></span></div>';
+  }
+
+  function commitLabel(){
+    state.phase1.customLabel = normalizeLabel(state.phase1.customLabel);
+  }
+
+  function hasProgress(){
+    var p = state.phase1;
+    return p.status !== "not_started" ||
+      p.selectedDomainIds.length > 0 ||
+      state.phase2.status === "in_progress" ||
+      state.phase3.status !== "not_started" ||
+      visibleTotal() > 0;
+  }
+
+  function ctaLabel(){
+    var p = state.phase1;
+    var p3 = state.phase3;
+    var n = p.selectedDomainIds.length;
+    var total = visibleTotal();
+
+    if(p.status !== "complete"){
+      if(p.selectedDomainIds.indexOf("other") !== -1 && !validateLabel(p.customLabel).ok){
+        return "继续选择 · 需补全「其它」";
+      }
+      if(p.lastStep === "rank" && n > 0) return "继续排序 · " + n + " 个领域";
+      if(p.lastStep === "select" && n > 0) return "继续选择 · 已选 " + n + " 个领域";
+      if(p.status === "in_progress") return "继续选择领域";
+      return "开始梳理";
+    }
+
+    if(p3.status === "complete") return "查看我的十二问";
+    if(p3.status === "in_progress"){
+      if(total < 12) return "继续补齐问题 · 还差 " + (12 - total) + " 个";
+      if(p3.mode === "edit") return "继续编辑十二问";
+      if(p3.mode === "summary") return "查看我的十二问";
+      return "继续选出十二问 · 已选 " + p3.selectedIds.length + " 个";
+    }
+
+    if(state.phase2.status === "in_progress" || total > 0){
+      return total > 0
+        ? "继续问题工坊 · 已收集 " + total + " 个问题"
+        : "继续问题工坊";
+    }
+    return "进入问题工坊";
+  }
+
+  function progressLabel(){
+    var p = state.phase1;
+    var p3 = state.phase3;
+    var total = visibleTotal();
+
+    if(p.status !== "complete"){
+      if(p.lastStep === "rank") return "领域排序";
+      if(p.lastStep === "select") return "选择领域";
+      return "领域与排序";
+    }
+
+    if(p3.status === "complete"){
+      if(state.phase4.status === "complete") return "海报 · 已生成";
+      if(state.phase4.status === "in_progress") return "海报 · 待保存";
+      return "我的十二问 · 已选定";
+    }
+    if(p3.status === "in_progress"){
+      if(total < 12) return "问题工坊 · 还差 " + (12 - total) + " 个";
+      if(p3.mode === "edit") return "编辑十二问";
+      if(p3.mode === "summary") return "我的十二问";
+      return "选出十二问 · 已选 " + p3.selectedIds.length + " 个";
+    }
+
+    if(state.phase2.status === "in_progress" || total > 0){
+      return "问题工坊 · 已收集 " + total + " 个";
+    }
+    return "领域与排序 · 已完成";
+  }
+
+  /* =========================================================
+     6. 渲染区
+     ========================================================= */
+  function renderIntro(){
+    reconcilePhase3();
+    var p = state.phase1;
+    var progress = hasProgress();
+    app.innerHTML =
+      '<section class="screen theme-deep intro">' +
+        artHtml() +
+        '<div class="screen-scroll" id="intro-scroll">' +
+          '<header class="topbar topbar--inline">' +
+            '<span class="brand"><span class="brand-dot"></span>FEYNMAN · TWELVE</span>' +
+            '<span class="phase-tag">12 · QUESTIONS</span>' +
+          '</header>' +
+          '<div class="intro-hero">' +
+            '<span class="watermark" aria-hidden="true">12</span>' +
+            '<p class="eyebrow">FOR THE NEXT FIVE YEARS</p>' +
+            '<h1 class="intro-title">我的费曼<br><em>十二问题</em></h1>' +
+            '<p class="intro-lead">为未来五年，找到十二个值得反复思考的问题。</p>' +
+          '</div>' +
+          '<p class="intro-copy">物理学家费曼习惯在脑中常备十二个问题。遇到新的想法，他会逐一对照：它能帮我解决其中一个吗？这些问题，陪他走过了很多年。</p>' +
+          '<div class="rules-card">' +
+            '<p class="rules-kicker">一个好问题，长什么样？</p>' +
+            '<ol class="rules">' +
+              '<li>以「我如何才能……？」「什么……？」或「我可能如何……？」开头</li>' +
+              '<li>必须是开放式的，没有「是 / 否」的答案</li>' +
+              '<li>必须足够宽泛，能持续数月或数年</li>' +
+              '<li>必须足够具体，以便你能识别出相关的答案</li>' +
+            '</ol>' +
+          '</div>' +
+          '<div class="scope-note">' +
+            '<span class="scope-line" aria-hidden="true"></span>' +
+            '<div>' +
+              '<strong>这一次，可以一路完成：选择领域 → 排序 → 收集问题 → 选出十二问。</strong>' +
+              '<p>每个领域有三种收集方式；最后可以生成一张可保存的海报。</p>' +
+            '</div>' +
+          '</div>' +
+          '<p class="privacy-line">进度只保存在本机，不上传。</p>' +
+          (bootNotice ? '<p class="boot-notice">' + esc(bootNotice) + '</p>' : '') +
+        '</div>' +
+        '<div class="footer footer--deep">' +
+          '<div class="footer-top">' +
+            '<span class="footer-meta">' + esc(progressLabel()) + '</span>' +
+            '<span class="footer-hint">进度仅保存在本机</span>' +
+          '</div>' +
+          '<button type="button" class="btn btn--cream" id="intro-cta">' +
+            esc(ctaLabel()) + ' <span class="btn-arrow" aria-hidden="true">→</span>' +
+          '</button>' +
+          (progress ? '<button type="button" class="link-btn link-btn--cream" id="restart-btn">重新开始</button>' : '') +
+        '</div>' +
+      '</section>';
+
+    var scroller = document.getElementById("intro-scroll");
+    if(scroller) scroller.scrollTop = 0;
+
+    document.getElementById("intro-cta").addEventListener("click", function(){
+      reconcilePhase3();
+      var p1 = state.phase1;
+      var p3 = state.phase3;
+
+      if(p1.status !== "complete"){
+        if(p1.lastStep === "rank" && canAdvance()){ renderRank({ instant: false }); return; }
+        goSelect();
+        return;
+      }
+
+      if(p3.status === "complete"){ renderFinalSummary(); return; }
+      if(p3.status === "in_progress"){
+        if(visibleTotal() < 12){
+          if(state.phase2.status !== "in_progress"){
+            state.phase2.status = "in_progress";
+            state.phase2.updatedAt = new Date().toISOString();
+            save();
+          }
+          renderHub();
+          return;
+        }
+        if(p3.mode === "edit"){ renderFinalEdit(); return; }
+        if(p3.mode === "summary"){ renderFinalSummary(); return; }
+        renderFinalSelect();
+        return;
+      }
+
+      if(state.phase2.status !== "in_progress"){
+        state.phase2.status = "in_progress";
+        state.phase2.updatedAt = new Date().toISOString();
+      }
+      save();
+      renderHub();
+    });
+
+    var restartBtn = document.getElementById("restart-btn");
+    if(restartBtn) restartBtn.addEventListener("click", openRestartModal);
+  }
+
+  function renderSelect(){
+    var p = state.phase1;
+    var selected = {};
+    p.selectedDomainIds.forEach(function(id){ selected[id] = true; });
+    otherTouched = false;
+
+    var cards = DOMAINS.filter(function(d){ return !d.custom; }).map(function(d){
+      var on = !!selected[d.id];
+      return '<button type="button" class="domain-card' + (on ? ' is-selected' : '') + '"' +
+        ' data-domain="' + d.id + '" aria-pressed="' + on + '">' +
+        '<span class="card-check" aria-hidden="true">✓</span>' +
+        '<span class="card-title">' + esc(d.name) + '</span>' +
+        (d.caption ? '<span class="card-caption">' + esc(d.caption) + '</span>' : '') +
+      '</button>';
+    }).join("");
+
+    var otherOn = !!selected["other"];
+    var otherBlock =
+      '<div class="other-wrap" id="other-wrap">' +
+        '<button type="button" class="domain-card domain-card--other' + (otherOn ? ' is-selected' : '') + '"' +
+          ' data-domain="other" aria-pressed="' + otherOn + '">' +
+          '<span class="other-copy">' +
+            '<span class="card-title">其它</span>' +
+            '<span class="card-caption">写下你自己的领域</span>' +
+          '</span>' +
+          '<span class="card-check" aria-hidden="true">✓</span>' +
+        '</button>' +
+        '<div class="other-input-wrap' + (otherOn ? '' : ' hidden') + '" id="other-input-wrap">' +
+          '<label class="field-label" for="other-input">给它一个具体的名字</label>' +
+          '<input id="other-input" type="text" maxlength="' + MAX_LABEL + '" autocomplete="off" ' +
+            'placeholder="比如：写作与表达" value="' + esc(p.customLabel) + '" aria-describedby="other-error">' +
+          '<p class="field-error" id="other-error" role="alert"></p>' +
+        '</div>' +
+      '</div>';
+
+    app.innerHTML =
+      '<section class="screen theme-light select">' +
+        artHtml() +
+        '<div class="topbar">' +
+          '<button type="button" class="icon-btn" id="back-select" aria-label="返回介绍">←</button>' +
+          '<span class="step">01 <i>/</i> 05 · 领域</span>' +
+        '</div>' +
+        '<div class="screen-scroll" id="select-scroll">' +
+          '<div class="screen-head">' +
+            '<p class="eyebrow eyebrow--ink">SELECT · 领域</p>' +
+            '<h2 class="screen-title">未来五年，<br>你想认真对待哪些领域？</h2>' +
+            '<p class="lead">可以多选，不限数量。选好后，再为它们排一个优先级。</p>' +
+          '</div>' +
+          '<div class="domain-grid" id="domain-grid">' + cards + otherBlock + '</div>' +
+        '</div>' +
+        '<div class="footer footer--light">' +
+          '<div class="footer-top">' +
+            '<span class="footer-meta" id="select-meta">已选 0 个领域</span>' +
+            '<span class="footer-hint" id="select-hint">至少选择 1 个领域</span>' +
+          '</div>' +
+          '<button type="button" class="btn btn--deep" id="select-next" disabled>' +
+            '下一步 · 排序 <span class="btn-arrow" aria-hidden="true">→</span>' +
+          '</button>' +
+        '</div>' +
+      '</section>';
+
+    var scroller = document.getElementById("select-scroll");
+    if(scroller) scroller.scrollTop = 0;
+
+    bindSelect();
+    updateSelectUi();
+  }
+
+  function renderRank(opts){
+    opts = opts || {};
+    var p = state.phase1;
+    var ids = p.selectedDomainIds;
+    if(!ids.length){ renderSelect(); return; }
+
+    var instant = !!opts.instant;
+    var scrollTop = opts.scrollTop || 0;
+    var n = ids.length;
+
+    var rows = ids.map(function(id, index){
+      var name = domainName(id);
+      var first = index === 0;
+      var last = index === n - 1;
+      return '<li class="rank-row" data-id="' + id + '">' +
+        '<span class="rank-num">' + pad(index + 1) + '</span>' +
+        '<span class="rank-name">' + esc(name) + '</span>' +
+        '<div class="rank-actions">' +
+          '<button type="button" class="rank-move" data-move="up" data-id="' + id + '" ' +
+            'aria-label="上移：' + esc(name) + '"' + (first ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" class="rank-move" data-move="down" data-id="' + id + '" ' +
+            'aria-label="下移：' + esc(name) + '"' + (last ? ' disabled' : '') + '>↓</button>' +
+          '<button type="button" class="drag-handle" data-id="' + id + '" aria-hidden="true" tabindex="-1"' +
+            (n < 2 ? ' disabled' : '') + '>' +
+            '<span class="grip"><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
+          '</button>' +
+        '</div>' +
+      '</li>';
+    }).join("");
+
+    app.innerHTML =
+      '<section class="screen theme-deep rank' + (instant ? ' screen--instant' : '') + '">' +
+        artHtml() +
+        '<div class="topbar">' +
+          '<button type="button" class="icon-btn" id="back-rank" aria-label="返回领域选择">←</button>' +
+          '<span class="step">02 <i>/</i> 05 · 排序</span>' +
+        '</div>' +
+        '<div class="screen-scroll" id="rank-scroll">' +
+          '<div class="screen-head">' +
+            '<p class="eyebrow">RANK · 优先级</p>' +
+            '<h2 class="screen-title">为它们排一个次序</h2>' +
+            '<p class="lead">从上到下，代表未来五年你更想优先投入的程度。这个顺序会用于之后的十二问筛选。</p>' +
+            '<p class="rank-tip">' + (n < 2 ? '只有一个领域，无需排序。' : '按住右侧手柄拖动，或用 ↑ ↓ 微调。') + '</p>' +
+          '</div>' +
+          '<ul class="rank-list" id="rank-list">' + rows + '</ul>' +
+        '</div>' +
+        '<div class="footer footer--deep">' +
+          '<div class="footer-top">' +
+            '<span class="footer-meta">共 ' + n + ' 个领域</span>' +
+            '<span class="footer-hint">序号越小，优先级越高</span>' +
+          '</div>' +
+          '<button type="button" class="btn btn--cream" id="rank-done">' +
+            '进入问题工坊 <span class="btn-arrow" aria-hidden="true">→</span>' +
+          '</button>' +
+        '</div>' +
+      '</section>';
+
+    bindRank();
+
+    window.requestAnimationFrame(function(){
+      var scroller = document.getElementById("rank-scroll");
+      if(scroller) scroller.scrollTop = scrollTop;
+      if(focusAfterRender){
+        var target = focusAfterRender;
+        focusAfterRender = null;
+        var selector = '.rank-move[data-move="' + target.dir + '"][data-id="' + target.id + '"]';
+        var btn = app.querySelector(selector);
+        if(!btn || btn.disabled){
+          var alt = target.dir === "up" ? "down" : "up";
+          btn = app.querySelector('.rank-move[data-move="' + alt + '"][data-id="' + target.id + '"]');
+        }
+        if(btn && !btn.disabled){
+          try{ btn.focus({ preventScroll: true }); }catch(e){ btn.focus(); }
+        }
+      }
+    });
+  }
+
+  /* ---------- Phase 2：问题工坊总览 ---------- */
+  function renderHub(){
+    reconcilePhase3();
+    var ids = state.phase1.selectedDomainIds;
+    if(!ids.length){ renderSelect(); return; }
+
+    var total = visibleTotal();
+    var covered = 0;
+    ids.forEach(function(id){ if(countFor(id) > 0) covered += 1; });
+    var remaining = Math.max(0, 12 - total);
+    var percent = Math.min(100, total / 12 * 100);
+    var hasOpen = ids.some(function(id){ return countFor(id) < MAX_QUESTIONS; });
+    var p3 = state.phase3;
+    var nextActive = total >= 12;
+    var nextBadge = "";
+    var nextLabel = "";
+    var nextText = "";
+    if(total < 12){
+      nextBadge = "还差 " + (12 - total) + " 个";
+      nextText = "已收集 " + total + " 个。还差 " + (12 - total) + " 个，才能进入最终筛选。";
+    }else if(p3.status === "complete"){
+      nextBadge = "已完成";
+      nextLabel = "查看我的十二问";
+      nextText = "十二个问题已经选定，可以随时回来查看或继续编辑。";
+    }else if(p3.status === "in_progress"){
+      nextBadge = "进行中";
+      nextLabel = (p3.mode === "edit") ? "继续编辑十二问" : "继续选出十二问";
+      nextText = "已收集 " + total + " 个。可以继续调整，直到选出最后的十二个。";
+    }else{
+      nextBadge = "下一步";
+      nextLabel = (total === 12) ? "编辑我的十二问" : "开始选出十二问";
+      nextText = (total === 12)
+        ? "已经正好 12 个，可以直接进入逐条编辑。"
+        : "已收集 " + total + " 个。会按领域优先级推荐一版，再手动调整。";
+    }
+    var nextCard =
+      '<div class="next-card' + (nextActive ? " next-card--active" : "") + '">' +
+        '<span class="next-badge">' + nextBadge + '</span>' +
+        '<p class="next-kicker">NEXT · 选出十二问</p>' +
+        '<h3>' + (nextActive ? "选出你的十二个问题" : "先从问题里选满 12 个") + '</h3>' +
+        '<p>' + nextText + '</p>' +
+        (nextActive
+          ? '<button type="button" class="btn btn--deep btn--compact" id="hub-next">' + nextLabel + ' <span class="btn-arrow" aria-hidden="true">→</span></button>'
+          : "") +
+      '</div>';
+
+    var rows = ids.map(function(id, index){
+      var count = countFor(id);
+      var status = count === 0 ? "还没开始" : (count >= MAX_QUESTIONS ? "已达上限" : "继续");
+      return '<button type="button" class="ws-domain" data-domain="' + id + '">' +
+        '<span class="ws-rank">' + pad(index + 1) + '</span>' +
+        '<span class="ws-main">' +
+          '<span class="ws-name">' + esc(domainName(id)) + '</span>' +
+        '</span>' +
+        '<span class="ws-count">' + count + ' 个问题<small>' + status + '</small></span>' +
+        '<span class="ws-arrow" aria-hidden="true">›</span>' +
+      '</button>';
+    }).join("");
+
+    app.innerHTML =
+      '<section class="screen theme-light hub">' +
+        artHtml() +
+        '<div class="topbar">' +
+          '<button type="button" class="icon-btn" id="back-hub-rank" aria-label="返回领域排序">←</button>' +
+          '<span class="step">03 <i>/</i> 05 · 问题</span>' +
+        '</div>' +
+        '<div class="screen-scroll" id="hub-scroll">' +
+          '<div class="screen-head">' +
+            '<p class="eyebrow eyebrow--ink">WORKSHOP · 问题工坊</p>' +
+            '<h2 class="screen-title">为每个领域，<br>留下一些问题</h2>' +
+            '<p class="lead">三种方式可以反复使用。先写下来，之后再从里面选出十二个。</p>' +
+          '</div>' +
+          '<div class="hub-actions">' +
+            '<button type="button" class="btn btn--soft" id="hub-continue"' + (hasOpen ? "" : " disabled") + '>' +
+              (hasOpen ? "继续填写问题" : "所有领域已达上限") +
+            '</button>' +
+            '<button type="button" class="btn btn--soft" id="hub-adjust">添加 / 调整领域</button>' +
+            '<button type="button" class="link-btn" id="hub-home">回到首页</button>' +
+          '</div>' +
+          '<div class="ws-summary">' +
+            '<div class="ws-summary-top">' +
+              '<div><span class="ws-total">' + total + '</span><span class="ws-total-label">个问题</span></div>' +
+              '<span class="ws-goal">目标 12 个</span>' +
+            '</div>' +
+            '<div class="ws-bar"><i style="width:' + percent + '%"></i></div>' +
+            '<p>' + (remaining > 0
+              ? "还差 " + remaining + " 个问题 · 已覆盖 " + covered + " / " + ids.length + " 个领域"
+              : "已经足够进入下一阶段 · 已覆盖 " + covered + " / " + ids.length + " 个领域") + '</p>' +
+          '</div>' +
+          nextCard +
+          '<div class="ws-list">' + rows + '</div>' +
+          '<p class="saved-line">你的问题会自动保存在本机。</p>' +
+        '</div>' +
+      '</section>';
+
+    var scroller = document.getElementById("hub-scroll");
+    if(scroller) scroller.scrollTop = 0;
+
+    document.getElementById("back-hub-rank").addEventListener("click", function(){
+      renderRank({ instant: false });
+    });
+
+    app.querySelectorAll(".ws-domain").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        openStudio(btn.getAttribute("data-domain"));
+      });
+    });
+
+    document.getElementById("hub-continue").addEventListener("click", function(){
+      var next = null;
+      for(var i = 0; i < ids.length; i++){
+        if(countFor(ids[i]) < MAX_QUESTIONS){ next = ids[i]; break; }
+      }
+      if(next) openStudio(next);
+      else showToast("所有领域都已经收集满 12 个了");
+    });
+
+    document.getElementById("hub-adjust").addEventListener("click", goAdjustDomains);
+
+    var hubNext = document.getElementById("hub-next");
+    if(hubNext) hubNext.addEventListener("click", enterPhase3FromHub);
+
+    document.getElementById("hub-home").addEventListener("click", function(){
+      renderIntro();
+    });
+  }
+
+  /* ---------- Phase 2：单个领域的问题工坊 ---------- */
+  function renderStudio(domainId, opts){
+    opts = opts || {};
+    clearTimeout(templateRankTimer);
+    var ids = state.phase1.selectedDomainIds;
+    var index = ids.indexOf(domainId);
+    if(index === -1){ renderHub(); return; }
+    studioDomainId = domainId;
+
+    var count = countFor(domainId);
+    var bank = bankFor(domainId);
+    var name = domainName(domainId);
+    var instant = !!opts.instant;
+    var scrollTop = opts.scrollTop || 0;
+
+    var modeContent = "";
+    if(count < MAX_QUESTIONS){
+      if(studioMode === "A") modeContent = studioModeA(domainId);
+      else if(studioMode === "B") modeContent = studioModeB(domainId, bank);
+      else modeContent = studioModeC(domainId, bank);
+    }
+
+    var addSection;
+    if(count >= MAX_QUESTIONS){
+      addSection =
+        '<div class="full-banner">' +
+          '<p class="next-kicker">ENOUGH FOR NOW</p>' +
+          '<h3>这个领域已经收得比较多了</h3>' +
+          '<p>可以删减一个再添加，或去其他领域继续。</p>' +
+          '<button type="button" class="btn btn--ghost" id="full-back">回到工坊</button>' +
+        '</div>';
+    }else{
+      addSection =
+        '<div class="studio-add">' +
+          '<div class="studio-add-head"><span class="studio-kicker">继续添加</span><span class="studio-hint">可反复切换方式</span></div>' +
+          '<div class="mode-tabs" role="tablist" aria-label="添加问题的方式">' +
+            '<button type="button" class="mode-tab' + (studioMode === "A" ? " is-active" : "") + '" data-mode="A" role="tab" aria-selected="' + (studioMode === "A") + '">A · 自己写</button>' +
+            '<button type="button" class="mode-tab' + (studioMode === "B" ? " is-active" : "") + '" data-mode="B" role="tab" aria-selected="' + (studioMode === "B") + '">B · 方向生成</button>' +
+            '<button type="button" class="mode-tab' + (studioMode === "C" ? " is-active" : "") + '" data-mode="C" role="tab" aria-selected="' + (studioMode === "C") + '">C · 题库挑选</button>' +
+          '</div>' +
+          '<div class="mode-panel">' + modeContent + '</div>' +
+        '</div>';
+    }
+
+    var list = draftsFor(domainId);
+    var qItems = list.map(function(q, i){
+      return '<div class="q-item">' +
+        '<span class="q-index">' + pad(i + 1) + '</span>' +
+        '<div class="q-body">' +
+          '<p class="q-text">' + esc(q.text) + '</p>' +
+          '<span class="q-mode">' + modeLabel(q.mode) + '</span>' +
+        '</div>' +
+        '<div class="q-actions">' +
+          '<button type="button" class="q-act" data-edit="' + q.id + '" aria-label="编辑第 ' + (i + 1) + ' 个问题">✎</button>' +
+          '<button type="button" class="q-act" data-del="' + q.id + '" aria-label="删除第 ' + (i + 1) + ' 个问题">×</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    var collected =
+      '<div class="collected">' +
+        '<div class="collected-head"><span>已收集的问题</span><span>' + count + ' 个</span></div>' +
+        (list.length ? qItems : '<p class="empty-note">你收集的问题会出现在这里。先从上面挑一种方式开始吧。</p>') +
+      '</div>';
+
+    app.innerHTML =
+      '<section class="screen theme-light studio' + (instant ? ' screen--instant' : '') + '">' +
+        artHtml() +
+        '<div class="topbar">' +
+          '<button type="button" class="icon-btn" id="back-hub" aria-label="返回问题工坊">←</button>' +
+          '<span class="step">03 <i>/</i> 05 · 问题</span>' +
+        '</div>' +
+        '<div class="screen-scroll" id="studio-scroll">' +
+          '<div class="screen-head">' +
+            '<p class="eyebrow eyebrow--ink">DOMAIN ' + pad(index + 1) + ' · 问题工坊</p>' +
+            '<h2 class="screen-title">' + esc(name) + '</h2>' +
+            '<p class="lead">三种方式可以反复使用。这个领域已收集 ' + count + ' 个问题。</p>' +
+            '<button type="button" class="inline-link inline-link--left" id="studio-adjust">想补充领域？添加 / 调整领域 →</button>' +
+          '</div>' +
+          addSection +
+          collected +
+        '</div>' +
+        '<div class="footer footer--light">' +
+          '<div class="footer-top">' +
+            '<span class="footer-meta">' + esc(name) + '</span>' +
+            '<span class="footer-hint">已收集 ' + count + ' 个问题</span>' +
+          '</div>' +
+          '<button type="button" class="btn btn--deep" id="studio-done">完成，返回工坊 <span class="btn-arrow" aria-hidden="true">→</span></button>' +
+        '</div>' +
+      '</section>';
+
+    bindStudio(domainId);
+
+    window.requestAnimationFrame(function(){
+      var scroller = document.getElementById("studio-scroll");
+      if(scroller) scroller.scrollTop = scrollTop;
+    });
+  }
+
+  /* ---------- 三种出题方式 ---------- */
+  function studioModeA(domainId){
+    return '<div class="form-block">' +
+      '<label class="field-label" for="own-question">写下你的问题</label>' +
+      '<textarea id="own-question" rows="3" maxlength="' + MAX_QUESTION_LENGTH + '" placeholder="例如：我如何让写作成为未来五年最稳定的表达方式？">' + esc(studioDraftText) + '</textarea>' +
+      '<div class="form-meta"><span class="rule-hint">建议以「我如何才能…」「什么…」「我可能如何…」开头，保持开放式。</span><span id="own-count">' + studioDraftText.length + ' / ' + MAX_QUESTION_LENGTH + '</span></div>' +
+      '<p class="field-error" id="studio-error" role="alert"></p>' +
+      '<button type="button" class="btn btn--deep btn--compact" id="add-own"' + (normalizeLabel(studioDraftText) ? "" : " disabled") + '>加入这个问题</button>' +
+    '</div>';
+  }
+
+  function studioModeB(domainId, bank){
+    var direction = studioDirection;
+    var indices = rankedTemplateIndices(bank, direction, studioTemplateOffset);
+
+    if(studioTemplateId !== null && indices.indexOf(Number(studioTemplateId)) === -1){
+      studioTemplateId = null;
+    }
+
+    var cards = templateCardsHtml(domainId, bank, indices);
+    var selected = studioTemplateId;
+    var selectedPreview = (selected !== null && bank.templates[Number(selected)])
+      ? formatTemplate(bank.templates[Number(selected)], direction)
+      : "";
+    var canAdd = !!normalizeLabel(direction) && !!selectedPreview &&
+      !hasTemplate(domainId, Number(selected), direction) &&
+      !hasQuestionText(domainId, selectedPreview);
+    var hasMore = bank.templates.length > TEMPLATE_WINDOW;
+
+    return '<div class="form-block">' +
+      '<label class="field-label" for="direction-input">你在这个领域已有的方向是？</label>' +
+      '<input id="direction-input" type="text" maxlength="' + MAX_DIRECTION + '" autocomplete="off" placeholder="' + esc(bank.placeholder) + '" value="' + esc(direction) + '">' +
+      '<p class="form-help">把方向填进下面的句式里，选一句最接近你想法的。</p>' +
+      '<p class="template-hint" id="template-hint">' + esc(templateHintText(direction)) + '</p>' +
+      '<div class="template-list" id="template-list">' + cards + '</div>' +
+      (hasMore ? '<button type="button" class="template-refresh" id="template-refresh">换一组句式</button>' : '') +
+      '<p class="field-error" id="studio-error" role="alert"></p>' +
+      '<button type="button" class="btn btn--deep btn--compact" id="add-generated"' + (canAdd ? "" : " disabled") + '>加入这句</button>' +
+    '</div>';
+  }
+
+  function studioModeC(domainId, bank){
+    var items = bank.questions.map(function(q, i){
+      var text = formatBankQuestion(q, domainId);
+      var added = hasSource(domainId, bankSourceId(domainId, i)) || hasQuestionText(domainId, text);
+      return '<button type="button" class="bank-item' + (added ? ' is-added' : '') + '" data-bank="' + i + '"' + (added ? ' disabled' : '') + '>' +
+        '<span class="bank-text">' + esc(text) + '</span>' +
+        '<span class="bank-action">' + (added ? "已加入" : "＋") + '</span>' +
+      '</button>';
+    }).join("");
+    return '<div class="form-block">' +
+      '<p class="form-help">这些是为这个领域准备的开放式问题。可以直接加入，也可以加入后修改。</p>' +
+      '<div class="bank-list">' + items + '</div>' +
+    '</div>';
+  }
+
+  /* ---------- 工坊交互 ---------- */
+  function bindStudio(domainId){
+    document.getElementById("back-hub").addEventListener("click", function(){
+      renderHub();
+    });
+    document.getElementById("studio-done").addEventListener("click", function(){
+      renderHub();
+    });
+
+    document.getElementById("studio-adjust").addEventListener("click", function(){
+      clearTimeout(templateRankTimer);
+      goAdjustDomains();
+    });
+
+    app.querySelectorAll(".mode-tab").forEach(function(tab){
+      tab.addEventListener("click", function(){
+        var mode = tab.getAttribute("data-mode");
+        if(mode === studioMode) return;
+        studioMode = mode;
+        var scroller = document.getElementById("studio-scroll");
+        var top = scroller ? scroller.scrollTop : 0;
+        renderStudio(domainId, { scrollTop: top, instant: true });
+      });
+    });
+
+    var own = document.getElementById("own-question");
+    if(own){
+      own.addEventListener("input", function(){
+        studioDraftText = own.value;
+        var countEl = document.getElementById("own-count");
+        if(countEl) countEl.textContent = own.value.length + " / " + MAX_QUESTION_LENGTH;
+        var btn = document.getElementById("add-own");
+        if(btn) btn.disabled = !normalizeLabel(own.value);
+        var err = document.getElementById("studio-error");
+        if(err) err.textContent = "";
+      });
+      var addOwn = document.getElementById("add-own");
+      if(addOwn) addOwn.addEventListener("click", function(){ addOwnQuestion(domainId); });
+    }
+
+    var dir = document.getElementById("direction-input");
+    if(dir){
+      dir.addEventListener("input", function(){
+        studioDirection = dir.value;
+        studioTemplateOffset = 0;
+        updateTemplateTexts(domainId);
+        var hint = document.getElementById("template-hint");
+        if(hint) hint.textContent = templateHintText(studioDirection);
+        var err = document.getElementById("studio-error");
+        if(err) err.textContent = "";
+        clearTimeout(templateRankTimer);
+        templateRankTimer = setTimeout(function(){
+          refreshTemplateList(domainId);
+        }, 480);
+      });
+
+      var templateList = document.getElementById("template-list");
+      if(templateList){
+        templateList.addEventListener("click", function(e){
+          var card = e.target.closest ? e.target.closest(".template-card") : null;
+          if(!card || card.disabled) return;
+          clearTimeout(templateRankTimer);
+          var idx = card.getAttribute("data-template");
+          studioTemplateId = (studioTemplateId === idx) ? null : idx;
+          templateList.querySelectorAll(".template-card").forEach(function(c){
+            c.classList.toggle("is-selected", c.getAttribute("data-template") === studioTemplateId);
+          });
+          updateGeneratedButton(domainId);
+          var addBtn = document.getElementById("add-generated");
+          if(addBtn){
+            try{ addBtn.scrollIntoView({ block: "nearest", behavior: "smooth" }); }catch(e){}
+          }
+        });
+      }
+
+      var refreshBtn = document.getElementById("template-refresh");
+      if(refreshBtn){
+        refreshBtn.addEventListener("click", function(){
+          clearTimeout(templateRankTimer);
+          studioTemplateOffset += TEMPLATE_WINDOW;
+          studioTemplateId = null;
+          refreshTemplateList(domainId);
+        });
+      }
+
+      var addGenerated = document.getElementById("add-generated");
+      if(addGenerated) addGenerated.addEventListener("click", function(){ addGeneratedQuestion(domainId); });
+    }
+
+    app.querySelectorAll(".bank-item").forEach(function(item){
+      item.addEventListener("click", function(){
+        if(item.disabled) return;
+        addBankQuestion(domainId, parseInt(item.getAttribute("data-bank"), 10));
+      });
+    });
+
+    app.querySelectorAll("[data-edit]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        openQuestionEditor(domainId, btn.getAttribute("data-edit"));
+      });
+    });
+    app.querySelectorAll("[data-del]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        confirmDeleteQuestion(domainId, btn.getAttribute("data-del"));
+      });
+    });
+
+    var fullBack = document.getElementById("full-back");
+    if(fullBack) fullBack.addEventListener("click", function(){ renderHub(); });
+  }
+
+  function updateGeneratedButton(domainId){
+    var btn = document.getElementById("add-generated");
+    if(!btn) return;
+    var bank = bankFor(domainId);
+    var tpl = studioTemplateId !== null ? bank.templates[Number(studioTemplateId)] : null;
+    var canAdd = !!tpl &&
+      !!normalizeLabel(studioDirection) &&
+      !hasTemplate(domainId, Number(studioTemplateId), studioDirection) &&
+      !hasQuestionText(domainId, formatTemplate(tpl, studioDirection));
+    btn.disabled = !canAdd;
+  }
+
+  function pushQuestion(domainId, meta){
+    if(!state.phase2.draftsByDomain[domainId]){
+      state.phase2.draftsByDomain[domainId] = [];
+    }
+    state.phase2.draftsByDomain[domainId].push({
+      id: newQuestionId(),
+      text: meta.text,
+      mode: meta.mode,
+      sourceId: meta.sourceId || null,
+      direction: meta.direction || null,
+      templateId: meta.templateId || null,
+      createdAt: new Date().toISOString()
+    });
+    state.phase2.status = "in_progress";
+    state.phase2.lastDomainId = domainId;
+    state.phase2.updatedAt = new Date().toISOString();
+    save();
+  }
+
+  function addOwnQuestion(domainId){
+    var text = normalizeLabel(studioDraftText);
+    if(!text) return;
+    if(text.length > MAX_QUESTION_LENGTH){ showToast("问题最多 " + MAX_QUESTION_LENGTH + " 个字"); return; }
+    if(countFor(domainId) >= MAX_QUESTIONS){ showToast("这个领域已经收得比较多了，先删减一个吧"); return; }
+    if(hasQuestionText(domainId, text)){ showToast("这个问题已经收集过了"); return; }
+
+    pushQuestion(domainId, { text: text, mode: "A" });
+    studioDraftText = "";
+    var scroller = document.getElementById("studio-scroll");
+    var top = scroller ? scroller.scrollTop : 0;
+    renderStudio(domainId, { scrollTop: top, instant: true });
+    announce("已加入一个问题");
+    showToast("已加入");
+  }
+
+  function addGeneratedQuestion(domainId){
+    var bank = bankFor(domainId);
+    if(studioTemplateId === null) return;
+    var tpl = bank.templates[Number(studioTemplateId)];
+    if(!tpl) return;
+    var direction = normalizeLabel(studioDirection);
+    if(!direction) return;
+    var text = normalizeLabel(formatTemplate(tpl, direction));
+    if(text.length > MAX_QUESTION_LENGTH){ showToast("问题最多 " + MAX_QUESTION_LENGTH + " 个字"); return; }
+    if(countFor(domainId) >= MAX_QUESTIONS){ showToast("这个领域已经收得比较多了，先删减一个吧"); return; }
+    if(hasTemplate(domainId, studioTemplateId, direction)){ showToast("这一句已经收集过了"); return; }
+    if(hasQuestionText(domainId, text)){ showToast("这个问题已经收集过了"); return; }
+
+    pushQuestion(domainId, {
+      text: text,
+      mode: "B",
+      direction: direction,
+      templateId: String(studioTemplateId)
+    });
+    studioTemplateId = null;
+    var scroller = document.getElementById("studio-scroll");
+    var top = scroller ? scroller.scrollTop : 0;
+    renderStudio(domainId, { scrollTop: top, instant: true });
+    announce("已加入一个问题");
+    showToast("已加入");
+  }
+
+  function addBankQuestion(domainId, index){
+    var bank = bankFor(domainId);
+    var raw = bank.questions[index];
+    if(!raw) return;
+    var text = normalizeLabel(formatBankQuestion(raw, domainId));
+    var sourceId = bankSourceId(domainId, index);
+    if(countFor(domainId) >= MAX_QUESTIONS){ showToast("这个领域已经收得比较多了，先删减一个吧"); return; }
+    if(hasSource(domainId, sourceId)){ showToast("这个问题已经收集过了"); return; }
+    if(hasQuestionText(domainId, text)){ showToast("这个问题已经收集过了"); return; }
+
+    pushQuestion(domainId, { text: text, mode: "C", sourceId: sourceId });
+    var scroller = document.getElementById("studio-scroll");
+    var top = scroller ? scroller.scrollTop : 0;
+    renderStudio(domainId, { scrollTop: top, instant: true });
+    announce("已加入一个问题");
+    showToast("已加入");
+  }
+
+  /* ---------- 编辑 / 删除问题 ---------- */
+  function openQuestionEditor(domainId, qid, onSaved){
+    var q = findQuestion(domainId, qid);
+    if(!q) return;
+    var opener = document.activeElement;
+
+    var wrap = document.createElement("div");
+    wrap.className = "modal-backdrop modal-backdrop--editor";
+    wrap.innerHTML =
+      '<div class="modal modal--editor" role="dialog" aria-modal="true" aria-labelledby="editor-title">' +
+        '<h3 id="editor-title">编辑这个问题</h3>' +
+        '<textarea id="editor-text" maxlength="' + MAX_QUESTION_LENGTH + '">' + esc(q.text) + '</textarea>' +
+        '<div class="editor-meta"><span>保持开放式，建议以问号结尾</span><span id="editor-count">' + q.text.length + " / " + MAX_QUESTION_LENGTH + '</span></div>' +
+        '<p class="field-error" id="editor-error" role="alert"></p>' +
+        '<div class="modal-actions">' +
+          '<button type="button" class="btn btn--ghost" data-editor-cancel>取消</button>' +
+          '<button type="button" class="btn btn--deep" data-editor-save>保存</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    window.requestAnimationFrame(function(){ wrap.classList.add("is-open"); });
+
+    var textarea = wrap.querySelector("#editor-text");
+    var error = wrap.querySelector("#editor-error");
+    var count = wrap.querySelector("#editor-count");
+
+    if(textarea){
+      textarea.focus();
+      try{ textarea.setSelectionRange(textarea.value.length, textarea.value.length); }catch(e){}
+      textarea.addEventListener("input", function(){
+        if(count) count.textContent = textarea.value.length + " / " + MAX_QUESTION_LENGTH;
+        if(error) error.textContent = "";
+      });
+      textarea.addEventListener("keydown", function(e){
+        if(e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); doSave(); }
+      });
+    }
+
+    function close(){
+      wrap.classList.remove("is-open");
+      window.setTimeout(function(){ wrap.remove(); }, 220);
+      if(opener && document.contains(opener)){
+        try{ opener.focus({ preventScroll: true }); }catch(e){}
+      }
+    }
+
+    function doSave(){
+      var text = normalizeLabel(textarea.value);
+      if(!text){ if(error) error.textContent = "问题不能为空"; return; }
+      if(text.length > MAX_QUESTION_LENGTH){ if(error) error.textContent = "最多 " + MAX_QUESTION_LENGTH + " 个字"; return; }
+      var key = questionKey(text);
+      var duplicate = draftsFor(domainId).some(function(other){
+        return other.id !== q.id && questionKey(other.text) === key;
+      });
+      if(duplicate){ if(error) error.textContent = "这个领域已经有同样的问题了"; return; }
+
+      q.text = text;
+      state.phase2.updatedAt = new Date().toISOString();
+      if(state.phase3.selectedIds.indexOf(q.id) !== -1){
+        invalidatePoster();
+      }
+      save();
+      close();
+      if(typeof onSaved === "function"){
+        onSaved();
+      }else{
+        var scroller = document.getElementById("studio-scroll");
+        var top = scroller ? scroller.scrollTop : 0;
+        renderStudio(domainId, { scrollTop: top, instant: true });
+      }
+      announce("问题已更新");
+      showToast("已更新");
+    }
+
+    wrap.addEventListener("click", function(e){ if(e.target === wrap) close(); });
+    wrap.querySelector("[data-editor-cancel]").addEventListener("click", close);
+    wrap.querySelector("[data-editor-save]").addEventListener("click", doSave);
+    wrap.addEventListener("keydown", function(e){
+      if(e.key === "Escape"){ e.preventDefault(); close(); }
+    });
+  }
+
+  function confirmDeleteQuestion(domainId, qid){
+    var q = findQuestion(domainId, qid);
+    if(!q) return;
+    var opener = document.activeElement;
+
+    var wrap = document.createElement("div");
+    wrap.className = "modal-backdrop";
+    wrap.innerHTML =
+      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">' +
+        '<h3 id="delete-title">删除这个问题？</h3>' +
+        '<p class="delete-quote">' + esc(q.text) + '</p>' +
+        '<div class="modal-actions">' +
+          '<button type="button" class="btn btn--ghost" data-del-cancel>取消</button>' +
+          '<button type="button" class="btn btn--deep" data-del-confirm>删除</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    window.requestAnimationFrame(function(){ wrap.classList.add("is-open"); });
+    var cancel = wrap.querySelector("[data-del-cancel]");
+    if(cancel) cancel.focus();
+
+    function close(){
+      wrap.classList.remove("is-open");
+      window.setTimeout(function(){ wrap.remove(); }, 220);
+      if(opener && document.contains(opener)){
+        try{ opener.focus({ preventScroll: true }); }catch(e){}
+      }
+    }
+
+    wrap.querySelector("[data-del-cancel]").addEventListener("click", close);
+    wrap.querySelector("[data-del-confirm]").addEventListener("click", function(){
+      var list = draftsFor(domainId);
+      var idx = -1;
+      for(var i = 0; i < list.length; i++){
+        if(list[i].id === qid){ idx = i; break; }
+      }
+      if(idx !== -1){
+        list.splice(idx, 1);
+        if(!list.length) delete state.phase2.draftsByDomain[domainId];
+        state.phase2.updatedAt = new Date().toISOString();
+        save();
+        reconcilePhase3();
+      }
+      close();
+      var scroller = document.getElementById("studio-scroll");
+      var top = scroller ? scroller.scrollTop : 0;
+      renderStudio(domainId, { scrollTop: top, instant: true });
+      announce("问题已删除");
+      showToast("已删除");
+    });
+    wrap.addEventListener("click", function(e){ if(e.target === wrap) close(); });
+    wrap.addEventListener("keydown", function(e){
+      if(e.key === "Escape"){ e.preventDefault(); close(); }
+    });
+  }
+
+  /* ---------- 进入工坊 ---------- */
+  function openStudio(domainId){
+    if(!DOMAIN_MAP[domainId] || state.phase1.selectedDomainIds.indexOf(domainId) === -1) return;
+    if(studioDomainId !== domainId){
+      studioMode = "C";
+      studioDraftText = "";
+      studioDirection = "";
+      studioTemplateId = null;
+      studioTemplateOffset = 0;
+    }
+    studioDomainId = domainId;
+    state.phase2.status = "in_progress";
+    state.phase2.lastDomainId = domainId;
+    state.phase2.updatedAt = new Date().toISOString();
+    save();
+    renderStudio(domainId, { instant: false });
+  }
+
+  function enterWorkshop(){
+    state.phase1.status = "complete";
+    state.phase1.lastStep = "complete";
+    if(!state.phase1.completedAt) state.phase1.completedAt = new Date().toISOString();
+    state.phase2.status = "in_progress";
+    state.phase2.updatedAt = new Date().toISOString();
+    save();
+    renderHub();
+  }
+
+  /* =========================================================
+     Phase 3：选出十二问 / 编辑 / 总览
+     ========================================================= */
+  function enterPhase3FromHub(){
+    reconcilePhase3();
+    var total = visibleTotal();
+    if(total < 12){
+      showToast("还差 " + (12 - total) + " 个问题，再回来选出十二问");
+      return;
+    }
+    if(state.phase3.status === "complete"){
+      renderFinalSummary();
+      return;
+    }
+    if(state.phase3.status === "not_started"){
+      state.phase3.selectedIds = (total === 12) ? allCandidateIds() : autoSelectIds();
+      state.phase3.mode = (total === 12) ? "edit" : "select";
+      state.phase3.status = "in_progress";
+      state.phase3.updatedAt = new Date().toISOString();
+      save();
+    }
+    if(state.phase3.mode === "edit" && state.phase3.selectedIds.length === 12){
+      renderFinalEdit();
+    }else if(state.phase3.mode === "summary" && state.phase3.status === "complete"){
+      renderFinalSummary();
+    }else{
+      renderFinalSelect();
+    }
+  }
+
+  function goFinalSelect(opts){
+    reconcilePhase3();
+    if(visibleTotal() < 12){ renderHub(); return; }
+    state.phase3.status = "in_progress";
+    state.phase3.mode = "select";
+    state.phase3.updatedAt = new Date().toISOString();
+    invalidatePoster();
+    save();
+    renderFinalSelect(opts || {});
+  }
+
+  function goFinalEdit(){
+    reconcilePhase3();
+    if(visibleTotal() < 12 || state.phase3.selectedIds.length !== 12){
+      goFinalSelect();
+      return;
+    }
+    state.phase3.status = "in_progress";
+    state.phase3.mode = "edit";
+    state.phase3.updatedAt = new Date().toISOString();
+    invalidatePoster();
+    save();
+    renderFinalEdit();
+  }
+
+  function completeFinal(){
+    reconcilePhase3();
+    if(state.phase3.selectedIds.length !== 12){ renderFinalSelect(); return; }
+    state.phase3.status = "complete";
+    state.phase3.mode = "summary";
+    state.phase3.updatedAt = new Date().toISOString();
+    invalidatePoster();
+    save();
+    renderFinalSummary();
+  }
+
+  function toggleFinalQuestion(qid){
+    var ids = state.phase3.selectedIds;
+    var idx = ids.indexOf(qid);
+    var on;
+    if(idx !== -1){
+      ids.splice(idx, 1);
+      on = false;
+    }else{
+      if(ids.length >= 12){
+        showToast("最多选择 12 个，先取消一个吧");
+        return;
+      }
+      ids.push(qid);
+      on = true;
+    }
+    state.phase3.selectedIds = sortSelectedIds(ids);
+    state.phase3.status = "in_progress";
+    state.phase3.mode = "select";
+    state.phase3.updatedAt = new Date().toISOString();
+    invalidatePoster();
+    save();
+
+    var scroller = document.getElementById("final-scroll");
+    var top = scroller ? scroller.scrollTop : 0;
+    renderFinalSelect({ scrollTop: top, instant: true });
+    announce(on ? "已选择一个问题" : "已取消一个问题");
+  }
+
+  function renderFinalSelect(opts){
+    opts = opts || {};
+    reconcilePhase3();
+    var total = visibleTotal();
+    if(total < 12 || !allCandidates().length){ renderHub(); return; }
+
+    var selected = {};
+    state.phase3.selectedIds.forEach(function(id){ selected[id] = true; });
+    var selCount = state.phase3.selectedIds.length;
+    var instant = !!opts.instant;
+    var scrollTop = opts.scrollTop || 0;
+
+    var groups = state.phase1.selectedDomainIds.map(function(domainId, di){
+      var list = draftsFor(domainId);
+      if(!list.length) return "";
+      var picked = list.filter(function(q){ return selected[q.id]; }).length;
+      var items = list.map(function(q){
+        var on = !!selected[q.id];
+        return '<button type="button" class="pick-item' + (on ? " is-selected" : "") + '" data-qid="' + q.id + '" aria-pressed="' + on + '">' +
+          '<span class="pick-check" aria-hidden="true">✓</span>' +
+          '<span class="pick-text">' + esc(q.text) + '</span>' +
+          '<span class="pick-mode">' + modeLabel(q.mode) + '</span>' +
+        '</button>';
+      }).join("");
+      return '<div class="pick-group">' +
+        '<div class="pick-group-head">' +
+          '<span class="pick-domain">' + pad(di + 1) + ' · ' + esc(domainName(domainId)) + '</span>' +
+          '<span class="pick-count">已选 ' + picked + ' · 共 ' + list.length + '</span>' +
+        '</div>' +
+        '<div class="pick-list">' + items + '</div>' +
+      '</div>';
+    }).join("");
+
+    var remaining = Math.max(0, 12 - selCount);
+
+    app.innerHTML =
+      '<section class="screen theme-light final-select' + (instant ? " screen--instant" : "") + '">' +
+        artHtml() +
+        '<div class="topbar">' +
+          '<button type="button" class="icon-btn" id="back-final-hub" aria-label="返回问题工坊">←</button>' +
+          '<span class="step">04 <i>/</i> 05 · 选出十二问</span>' +
+        '</div>' +
+        '<div class="screen-scroll" id="final-scroll">' +
+          '<div class="screen-head">' +
+            '<p class="eyebrow eyebrow--ink">SELECT · 十二问</p>' +
+            '<h2 class="screen-title">选出你的十二问</h2>' +
+            '<p class="lead">从 ' + total + ' 个问题里挑 12 个。</p>' +
+            '<button type="button" class="inline-link inline-link--left" id="final-adjust">想补充领域？添加 / 调整领域 →</button>' +
+          '</div>' +
+          '<div class="final-summary-bar">' +
+            '<div class="final-summary-count"><span>' + selCount + '</span><em> / 12 已选</em></div>' +
+            '<div class="final-tools">' +
+              '<button type="button" id="auto-select">重新推荐</button>' +
+              '<button type="button" id="clear-select">清空</button>' +
+            '</div>' +
+          '</div>' +
+          groups +
+        '</div>' +
+        '<div class="footer footer--light">' +
+          '<div class="footer-top">' +
+            '<span class="footer-meta">已选 ' + selCount + ' / 12</span>' +
+            '<span class="footer-hint' + (remaining > 0 ? "" : " is-ok") + '">' + (remaining > 0 ? "再选 " + remaining + " 个" : "可以进入编辑了") + '</span>' +
+          '</div>' +
+          '<button type="button" class="btn btn--deep" id="final-next"' + (selCount === 12 ? "" : " disabled") + '>' +
+            '下一步 · 编辑十二问 <span class="btn-arrow" aria-hidden="true">→</span>' +
+          '</button>' +
+        '</div>' +
+      '</section>';
+
+    document.getElementById("back-final-hub").addEventListener("click", function(){ renderHub(); });
+    document.getElementById("final-adjust").addEventListener("click", goAdjustDomains);
+
+    document.getElementById("auto-select").addEventListener("click", function(){
+      state.phase3.selectedIds = autoSelectIds();
+      state.phase3.status = "in_progress";
+      state.phase3.mode = "select";
+      state.phase3.updatedAt = new Date().toISOString();
+      invalidatePoster();
+      save();
+      var scroller = document.getElementById("final-scroll");
+      var top = scroller ? scroller.scrollTop : 0;
+      renderFinalSelect({ scrollTop: top, instant: true });
+      announce("已重新推荐十二个问题");
+      showToast("已重新推荐");
+    });
+
+    document.getElementById("clear-select").addEventListener("click", function(){
+      state.phase3.selectedIds = [];
+      state.phase3.status = "in_progress";
+      state.phase3.mode = "select";
+      state.phase3.updatedAt = new Date().toISOString();
+      invalidatePoster();
+      save();
+      var scroller = document.getElementById("final-scroll");
+      var top = scroller ? scroller.scrollTop : 0;
+      renderFinalSelect({ scrollTop: top, instant: true });
+    });
+
+    app.querySelectorAll(".pick-item").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        toggleFinalQuestion(btn.getAttribute("data-qid"));
+      });
+    });
+
+    document.getElementById("final-next").addEventListener("click", function(){
+      if(state.phase3.selectedIds.length !== 12) return;
+      state.phase3.status = "in_progress";
+      state.phase3.mode = "edit";
+      state.phase3.updatedAt = new Date().toISOString();
+      save();
+      renderFinalEdit();
+    });
+
+    window.requestAnimationFrame(function(){
+      var scroller = document.getElementById("final-scroll");
+      if(scroller) scroller.scrollTop = scrollTop;
+    });
+  }
+
+  function renderFinalEdit(opts){
+    opts = opts || {};
+    reconcilePhase3();
+    if(visibleTotal() < 12 || state.phase3.selectedIds.length !== 12){
+      renderFinalSelect(opts);
+      return;
+    }
+    var cands = selectedCandidates();
+    if(cands.length !== 12){ renderFinalSelect(opts); return; }
+
+    var instant = !!opts.instant;
+    var scrollTop = opts.scrollTop || 0;
+    var rows = cands.map(function(c, i){
+      return '<div class="edit-card">' +
+        '<span class="edit-num">' + pad(i + 1) + '</span>' +
+        '<div class="edit-body">' +
+          '<p class="edit-text">' + esc(c.text) + '</p>' +
+          '<span class="q-mode">' + esc(c.domainName) + '</span>' +
+        '</div>' +
+        '<button type="button" class="q-act" data-final-edit="' + c.id + '" data-domain="' + c.domainId + '" aria-label="编辑第 ' + (i + 1) + ' 个问题">✎</button>' +
+      '</div>';
+    }).join("");
+
+    app.innerHTML =
+      '<section class="screen theme-light final-edit' + (instant ? " screen--instant" : "") + '">' +
+        artHtml() +
+        '<div class="topbar">' +
+          '<button type="button" class="icon-btn" id="back-edit-hub" aria-label="返回问题工坊">←</button>' +
+          '<span class="step">04 <i>/</i> 05 · 编辑十二问</span>' +
+        '</div>' +
+        '<div class="screen-scroll" id="final-edit-scroll">' +
+          '<div class="screen-head">' +
+            '<p class="eyebrow eyebrow--ink">EDIT · 十二问</p>' +
+            '<h2 class="screen-title">编辑你的十二问</h2>' +
+            '<p class="lead">这十二个问题会陪你走过未来五年。可以调整措辞，不必急着回答。</p>' +
+            '<div class="edit-links">' +
+              '<button type="button" class="inline-link inline-link--left" id="edit-back-select">← 调整选择</button>' +
+              '<button type="button" class="inline-link inline-link--left" id="edit-adjust">添加 / 调整领域 →</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="edit-list">' + rows + '</div>' +
+        '</div>' +
+        '<div class="footer footer--light">' +
+          '<div class="footer-top">' +
+            '<span class="footer-meta">十二个问题</span>' +
+            '<span class="footer-hint">措辞可以慢慢改</span>' +
+          '</div>' +
+          '<button type="button" class="btn btn--deep" id="final-done">完成编辑 <span class="btn-arrow" aria-hidden="true">→</span></button>' +
+        '</div>' +
+      '</section>';
+
+    document.getElementById("back-edit-hub").addEventListener("click", function(){ renderHub(); });
+    document.getElementById("edit-back-select").addEventListener("click", function(){ goFinalSelect(); });
+    document.getElementById("edit-adjust").addEventListener("click", goAdjustDomains);
+    document.getElementById("final-done").addEventListener("click", completeFinal);
+
+    app.querySelectorAll("[data-final-edit]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var domainId = btn.getAttribute("data-domain");
+        var qid = btn.getAttribute("data-final-edit");
+        openQuestionEditor(domainId, qid, function(){
+          var scroller = document.getElementById("final-edit-scroll");
+          var top = scroller ? scroller.scrollTop : 0;
+          renderFinalEdit({ scrollTop: top, instant: true });
+        });
+      });
+    });
+
+    window.requestAnimationFrame(function(){
+      var scroller = document.getElementById("final-edit-scroll");
+      if(scroller) scroller.scrollTop = scrollTop;
+    });
+  }
+
+  function renderFinalSummary(opts){
+    opts = opts || {};
+    reconcilePhase3();
+    if(state.phase3.status !== "complete" || state.phase3.selectedIds.length !== 12){
+      renderFinalEdit(opts);
+      return;
+    }
+    var cands = selectedCandidates();
+    if(cands.length !== 12){ renderFinalEdit(opts); return; }
+
+    var cards = cands.map(function(c, i){
+      return '<article class="final-card ' + (i % 2 === 0 ? "final-card--light" : "final-card--deep") + '">' +
+        '<div class="final-card-top">' +
+          '<span class="final-card-num">' + pad(i + 1) + '</span>' +
+          '<span class="final-card-domain">' + esc(c.domainName) + '</span>' +
+        '</div>' +
+        '<p class="final-card-text">' + esc(c.text) + '</p>' +
+      '</article>';
+    }).join("");
+
+    var p4 = state.phase4;
+    var posterCard;
+    if(p4.status === "complete"){
+      posterCard =
+        '<div class="next-card next-card--active">' +
+          '<span class="next-badge">已生成</span>' +
+          '<p class="next-kicker">POSTER · 我的海报</p>' +
+          '<h3>我的海报已经生成</h3>' +
+          '<p>可以再看一次，或回看保存海报之后的那段话。</p>' +
+          '<div class="poster-card-actions">' +
+            '<button type="button" class="btn btn--deep btn--compact" id="summary-poster">再看一次海报</button>' +
+            '<button type="button" class="btn btn--ghost btn--compact" id="summary-closing">回看结语</button>' +
+          '</div>' +
+        '</div>';
+    }else{
+      posterCard =
+        '<div class="next-card next-card--active">' +
+          '<span class="next-badge">下一步</span>' +
+          '<p class="next-kicker">NEXT · 生成海报</p>' +
+          '<h3>把十二问，做成一张海报</h3>' +
+          '<p>挑一个喜欢的颜色，保存成一张图片。</p>' +
+          '<button type="button" class="btn btn--deep btn--compact" id="summary-poster">' +
+            (p4.status === "in_progress" ? "继续生成海报" : "生成我的海报") +
+            ' <span class="btn-arrow" aria-hidden="true">→</span>' +
+          '</button>' +
+        '</div>';
+    }
+
+    app.innerHTML =
+      '<section class="screen theme-light final-summary">' +
+        artHtml() +
+        '<div class="topbar">' +
+          '<button type="button" class="icon-btn" id="back-summary-hub" aria-label="返回问题工坊">←</button>' +
+          '<span class="step">04 <i>/</i> 05 · 我的十二问</span>' +
+        '</div>' +
+        '<div class="screen-scroll" id="summary-scroll">' +
+          '<div class="screen-head">' +
+            '<p class="eyebrow eyebrow--ink">MY TWELVE · 十二问</p>' +
+            '<h2 class="screen-title">我的十二问</h2>' +
+            '<p class="lead">先把问题放在心里。答案，会在生活里慢慢出现。</p>' +
+          '</div>' +
+          '<div class="final-cards">' + cards + '</div>' +
+          posterCard +
+          '<div class="final-actions">' +
+            '<button type="button" class="btn btn--deep" id="summary-edit">继续编辑</button>' +
+            '<button type="button" class="btn btn--ghost" id="summary-select">调整选择</button>' +
+            '<button type="button" class="link-btn" id="summary-adjust">添加 / 调整领域</button>' +
+            '<button type="button" class="link-btn" id="summary-home">回到首页</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
+
+    var scroller = document.getElementById("summary-scroll");
+    if(scroller) scroller.scrollTop = 0;
+
+    document.getElementById("back-summary-hub").addEventListener("click", function(){ renderHub(); });
+    document.getElementById("summary-edit").addEventListener("click", goFinalEdit);
+    document.getElementById("summary-select").addEventListener("click", function(){ goFinalSelect(); });
+    document.getElementById("summary-adjust").addEventListener("click", goAdjustDomains);
+    document.getElementById("summary-poster").addEventListener("click", function(){
+      openPoster(state.phase4.status === "complete");
+    });
+    var summaryClosing = document.getElementById("summary-closing");
+    if(summaryClosing) summaryClosing.addEventListener("click", renderClosing);
+    document.getElementById("summary-home").addEventListener("click", function(){ renderIntro(); });
+  }
+
+  /* =========================================================
+     Phase 4：海报与结语
+     ========================================================= */
+  function invalidatePoster(){
+    if(state.phase4.status !== "not_started"){
+      state.phase4.status = "not_started";
+      state.phase4.updatedAt = new Date().toISOString();
+    }
+  }
+
+  function fmtPosterDate(d){
+    return d.getFullYear() + "." + pad(d.getMonth() + 1) + "." + pad(d.getDate());
+  }
+
+  function openPoster(preserveComplete){
+    reconcilePhase3();
+    if(state.phase3.status !== "complete" || state.phase3.selectedIds.length !== 12){
+      renderFinalSummary();
+      return;
+    }
+    if(!preserveComplete || state.phase4.status === "not_started"){
+      state.phase4.status = "in_progress";
+      state.phase4.updatedAt = new Date().toISOString();
+      save();
+    }
+    renderPoster();
+  }
+
+  function drawPosterPreview(){
+    var canvas = document.getElementById("poster-canvas");
+    if(!canvas) return;
+    var cands = selectedCandidates();
+    if(cands.length !== 12) return;
+    var theme = POSTER_THEMES[state.phase4.themeId] || POSTER_THEMES.monet;
+    var font = POSTER_FONTS.serif;
+    drawPoster(canvas, theme, font, cands, fmtPosterDate(new Date()));
+  }
+
+  function renderPoster(){
+    reconcilePhase3();
+    if(state.phase3.status !== "complete" || state.phase3.selectedIds.length !== 12){
+      renderFinalSummary();
+      return;
+    }
+    var theme = POSTER_THEMES[state.phase4.themeId] || POSTER_THEMES.monet;
+    var font = POSTER_FONTS.serif;
+
+    var paletteButtons = POSTER_THEME_IDS.map(function(id){
+      var t = POSTER_THEMES[id];
+      var on = id === theme.id;
+      return '<button type="button" class="palette' + (on ? " is-active" : "") + '" data-theme="' + id + '" aria-pressed="' + on + '">' +
+        '<span class="palette-dots">' + t.swatches.map(function(c){ return '<i style="background:' + c + '"></i>'; }).join("") + '</span>' +
+        '<span class="palette-name">' + t.name + '</span>' +
+      '</button>';
+    }).join("");
+
+    app.innerHTML =
+      '<section class="screen theme-light poster">' +
+        artHtml() +
+        '<div class="topbar">' +
+          '<button type="button" class="icon-btn" id="back-poster-summary" aria-label="返回我的十二问">←</button>' +
+          '<span class="step">05 <i>/</i> 05 · 海报</span>' +
+        '</div>' +
+        '<div class="screen-scroll" id="poster-scroll">' +
+          '<div class="screen-head">' +
+            '<p class="eyebrow eyebrow--ink">POSTER · 海报</p>' +
+            '<h2 class="screen-title">把十二问，留在身边</h2>' +
+            '<p class="lead">挑一个喜欢的颜色，保存成一张图片。</p>' +
+          '</div>' +
+          '<div class="poster-options">' +
+            '<div class="poster-option">' +
+              '<p class="poster-label">配色</p>' +
+              '<div class="palette-row">' + paletteButtons + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="poster-preview">' +
+            '<canvas id="poster-canvas" width="1080" height="1920" aria-label="海报预览"></canvas>' +
+          '</div>' +
+          '<p class="saved-line">海报上只放十二个问题，结语会在保存后单独出现。</p>' +
+        '</div>' +
+        '<div class="footer footer--light">' +
+          '<div class="footer-top">' +
+            '<span class="footer-meta">我的十二问</span>' +
+            '<span class="footer-hint">预览即最终效果</span>' +
+          '</div>' +
+          '<button type="button" class="btn btn--deep" id="poster-save">保存海报 <span class="btn-arrow" aria-hidden="true">→</span></button>' +
+          '<button type="button" class="link-btn" id="poster-back-link">回到我的十二问</button>' +
+        '</div>' +
+      '</section>';
+
+    var scroller = document.getElementById("poster-scroll");
+    if(scroller) scroller.scrollTop = 0;
+
+    document.getElementById("back-poster-summary").addEventListener("click", function(){ renderFinalSummary(); });
+    document.getElementById("poster-back-link").addEventListener("click", function(){ renderFinalSummary(); });
+    document.getElementById("poster-save").addEventListener("click", openPosterSave);
+
+    app.querySelectorAll("[data-theme]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var nextTheme = btn.getAttribute("data-theme");
+        if(state.phase4.themeId === nextTheme) return;
+        state.phase4.themeId = nextTheme;
+        if(state.phase4.status === "complete") state.phase4.status = "in_progress";
+        state.phase4.updatedAt = new Date().toISOString();
+        save();
+        app.querySelectorAll("[data-theme]").forEach(function(b){
+          var on = b.getAttribute("data-theme") === state.phase4.themeId;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+        drawPosterPreview();
+      });
+    });
+
+    window.requestAnimationFrame(drawPosterPreview);
+  }
+
+  function hexToRgba(hex, alpha){
+    var h = String(hex).replace("#", "");
+    if(h.length === 3){
+      h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    }
+    var r = parseInt(h.slice(0, 2), 16);
+    var g = parseInt(h.slice(2, 4), 16);
+    var b = parseInt(h.slice(4, 6), 16);
+    return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawTracked(ctx, text, x, y, tracking){
+    var cur = x;
+    for(var i = 0; i < text.length; i++){
+      ctx.fillText(text[i], cur, y);
+      cur += ctx.measureText(text[i]).width + tracking;
+    }
+  }
+
+  function drawPosterBlob(ctx, x, y, r, color, alpha){
+    var g = ctx.createRadialGradient(x, y, r * 0.1, x, y, r);
+    g.addColorStop(0, hexToRgba(color, alpha));
+    g.addColorStop(0.6, hexToRgba(color, alpha * 0.4));
+    g.addColorStop(1, hexToRgba(color, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function layoutPosterText(ctx, text, maxWidth, maxLines){
+    var lines = [];
+    var line = "";
+    var chars = String(text).split("");
+    for(var i = 0; i < chars.length; i++){
+      var test = line + chars[i];
+      if(ctx.measureText(test).width > maxWidth && line){
+        lines.push(line);
+        line = chars[i];
+        if(lines.length === maxLines){
+          var last = lines[maxLines - 1];
+          while(last.length && ctx.measureText(last + "…").width > maxWidth){
+            last = last.slice(0, -1);
+          }
+          lines[maxLines - 1] = last + "…";
+          return { lines: lines, overflow: true };
+        }
+      }else{
+        line = test;
+      }
+    }
+    if(line) lines.push(line);
+    return { lines: lines, overflow: false };
+  }
+
+  function fitPosterQuestion(ctx, text, family, maxWidth, maxLines){
+    var sizes = [22, 21, 20, 19, 18, 17];
+    var best = null;
+    for(var i = 0; i < sizes.length; i++){
+      ctx.font = "500 " + sizes[i] + "px " + family;
+      var layout = layoutPosterText(ctx, text, maxWidth, maxLines);
+      if(!best) best = { size: sizes[i], layout: layout };
+      if(!layout.overflow) return { size: sizes[i], layout: layout };
+    }
+    return best;
+  }
+
+  function drawPoster(canvas, theme, font, questions, dateStr){
+    var ctx = canvas.getContext("2d");
+    var W = 1080;
+    var H = 1920;
+
+    ctx.clearRect(0, 0, W, H);
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, theme.paper);
+    bg.addColorStop(1, theme.paper2);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    drawPosterBlob(ctx, 130, 120, 380, theme.lav, 0.5);
+    drawPosterBlob(ctx, 980, 280, 360, theme.mid, 0.22);
+    drawPosterBlob(ctx, 60, 1100, 430, theme.lav, 0.32);
+    drawPosterBlob(ctx, 1020, 1450, 430, theme.mid, 0.2);
+    drawPosterBlob(ctx, 530, 920, 470, theme.cream, 0.45);
+
+    ctx.save();
+    ctx.globalAlpha = 0.045;
+    ctx.fillStyle = theme.deep;
+    ctx.font = 'italic 300px Georgia,"Times New Roman",serif';
+    ctx.textAlign = "right";
+    ctx.fillText("12", 1012, 360);
+    ctx.restore();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = theme.mid;
+    ctx.font = '600 20px "PingFang SC","Hiragino Sans GB",sans-serif';
+    drawTracked(ctx, "FEYNMAN · TWELVE", 72, 108, 3.5);
+
+    ctx.fillStyle = theme.deep;
+    ctx.font = "600 74px " + font.stack;
+    ctx.fillText("我的费曼十二问", 72, 222);
+
+    ctx.fillStyle = theme.mid;
+    ctx.font = '400 27px "PingFang SC","Hiragino Sans GB",sans-serif';
+    ctx.fillText("为未来五年，留下十二个问题", 74, 275);
+
+    ctx.fillStyle = hexToRgba(theme.mid, 0.72);
+    ctx.font = '400 20px "PingFang SC","Hiragino Sans GB",sans-serif';
+    ctx.fillText(dateStr, 74, 315);
+
+    ctx.strokeStyle = theme.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(72, 350);
+    ctx.lineTo(1008, 350);
+    ctx.stroke();
+
+    var startY = 398;
+    var cardH = 96;
+    var gap = 10;
+    var x = 72;
+    var w = 936;
+    var textX = x + 92;
+    var textW = w - 92 - 30;
+
+    questions.forEach(function(q, i){
+      var y = startY + i * (cardH + gap);
+      roundRectPath(ctx, x, y, w, cardH, 18);
+
+      if(i % 2 === 1){
+        var g = ctx.createLinearGradient(x, y, x + w, y + cardH);
+        g.addColorStop(0, theme.deep);
+        g.addColorStop(0.6, theme.deep2);
+        g.addColorStop(1, theme.mid);
+        ctx.fillStyle = g;
+        ctx.fill();
+      }else{
+        ctx.fillStyle = theme.cardLight;
+        ctx.fill();
+        ctx.strokeStyle = theme.line;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      var textColor = (i % 2 === 1) ? theme.cream : theme.ink;
+      var numColor = (i % 2 === 1) ? hexToRgba(theme.cream, 0.55) : hexToRgba(theme.mid, 0.65);
+
+      ctx.fillStyle = numColor;
+      ctx.font = 'italic 28px Georgia,"Times New Roman",serif';
+      ctx.textAlign = "left";
+      ctx.fillText(pad(i + 1), x + 30, y + cardH / 2 + 10);
+
+      var fit = fitPosterQuestion(ctx, q.text, font.stack, textW, 2);
+      ctx.fillStyle = textColor;
+      ctx.font = "500 " + fit.size + "px " + font.stack;
+      var lines = fit.layout.lines;
+      var lh = Math.round(fit.size * 1.42);
+      var totalH = lines.length * lh;
+      var firstBaseline = y + cardH / 2 - totalH / 2 + fit.size;
+      for(var li = 0; li < lines.length; li++){
+        ctx.fillText(lines[li], textX, firstBaseline + li * lh);
+      }
+    });
+
+    ctx.strokeStyle = theme.line;
+    ctx.beginPath();
+    ctx.moveTo(72, 1712);
+    ctx.lineTo(1008, 1712);
+    ctx.stroke();
+
+    ctx.fillStyle = theme.deep;
+    ctx.font = "500 26px " + font.stack;
+    ctx.fillText("把重要的问题，留在心里。", 72, 1768);
+
+    ctx.fillStyle = hexToRgba(theme.mid, 0.7);
+    ctx.font = '600 15px "PingFang SC","Hiragino Sans GB",sans-serif';
+    drawTracked(ctx, "FEYNMAN · TWELVE", 72, 1812, 3);
+
+    ctx.textAlign = "right";
+    ctx.font = '400 15px "PingFang SC","Hiragino Sans GB",sans-serif';
+    ctx.fillText(dateStr, 1008, 1812);
+    ctx.textAlign = "left";
+  }
+
+  function openPosterSave(){
+    var canvas = document.getElementById("poster-canvas");
+    if(!canvas) return;
+    drawPosterPreview();
+
+    var overlay = document.createElement("div");
+    overlay.className = "poster-overlay";
+    overlay.innerHTML =
+      '<div class="poster-sheet" role="dialog" aria-modal="true" aria-labelledby="poster-save-title">' +
+        '<div class="poster-sheet-head">' +
+          '<h3 id="poster-save-title">保存海报</h3>' +
+          '<button type="button" class="icon-btn" data-poster-close aria-label="关闭">×</button>' +
+        '</div>' +
+        '<div class="poster-loading" id="poster-loading">' +
+          '<span class="poster-spinner"></span>' +
+          '<p>正在生成海报…</p>' +
+        '</div>' +
+        '<div class="poster-result hidden" id="poster-result">' +
+          '<img id="poster-image" alt="我的费曼十二问海报">' +
+          '<p class="poster-hint">iPhone：长按图片 → 存储到照片<br>Mac：点击「保存图片」</p>' +
+          '<a class="btn btn--deep" id="poster-download" download>保存图片</a>' +
+          '<button type="button" class="btn btn--ghost" id="poster-done">保存好了，继续</button>' +
+          '<button type="button" class="link-btn" data-poster-close>关闭</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+    window.requestAnimationFrame(function(){ overlay.classList.add("is-open"); });
+
+    function closeOverlay(){
+      overlay.classList.remove("is-open");
+      window.setTimeout(function(){ overlay.remove(); }, 220);
+    }
+
+    overlay.querySelectorAll("[data-poster-close]").forEach(function(btn){
+      btn.addEventListener("click", closeOverlay);
+    });
+    overlay.addEventListener("click", function(e){
+      if(e.target === overlay) closeOverlay();
+    });
+    overlay.addEventListener("keydown", function(e){
+      if(e.key === "Escape"){ e.preventDefault(); closeOverlay(); }
+    });
+
+    window.setTimeout(function(){
+      try{
+        var dataUrl = canvas.toDataURL("image/png");
+        var img = document.getElementById("poster-image");
+        img.src = dataUrl;
+        var dl = document.getElementById("poster-download");
+        dl.href = dataUrl;
+        dl.download = "我的费曼十二问-" + fmtPosterDate(new Date()).replace(/\./g, "") + ".png";
+        document.getElementById("poster-loading").classList.add("hidden");
+        document.getElementById("poster-result").classList.remove("hidden");
+      }catch(e){
+        var loading = document.getElementById("poster-loading");
+        if(loading) loading.innerHTML = "<p>海报生成失败，请重试。</p>";
+      }
+    }, 80);
+
+    var done = overlay.querySelector("#poster-done");
+    if(done){
+      done.addEventListener("click", function(){
+        state.phase4.status = "complete";
+        state.phase4.updatedAt = new Date().toISOString();
+        save();
+        closeOverlay();
+        renderClosing();
+      });
+    }
+  }
+
+  function renderClosing(){
+    reconcilePhase3();
+    if(state.phase3.status !== "complete" || state.phase3.selectedIds.length !== 12){
+      renderFinalSummary();
+      return;
+    }
+    state.phase4.status = "complete";
+    state.phase4.updatedAt = new Date().toISOString();
+    save();
+
+    app.innerHTML =
+      '<section class="screen theme-deep closing">' +
+        artHtml() +
+        '<div class="topbar">' +
+          '<span class="brand"><span class="brand-dot"></span>AFTER · 结语</span>' +
+          '<span class="step">完成</span>' +
+        '</div>' +
+        '<div class="screen-scroll closing-scroll">' +
+          '<div class="closing-wrap">' +
+            '<p class="eyebrow">AFTER THE QUESTIONS</p>' +
+            '<h2 class="closing-title">问题之后</h2>' +
+            '<div class="closing-text">' +
+              '<p>我们太习惯寻找答案，<br>以至于常常忘了，先问清楚问题。</p>' +
+              '<p>这十二个问题，只是此刻的起点。<br>真正的答案，要靠你在生活里慢慢遇见。</p>' +
+              '<p>时间会改变你，<br>也会改变这些问题。<br>当它们不再贴合你的时候，<br>欢迎回来，重新找一次。</p>' +
+            '</div>' +
+            '<p class="closing-sign">我的费曼十二问</p>' +
+            '<div class="closing-actions">' +
+              '<button type="button" class="btn btn--cream" id="closing-poster">再看一次海报</button>' +
+              '<button type="button" class="btn btn--ghost btn--ghost-cream" id="closing-summary">回到我的十二问</button>' +
+              '<button type="button" class="link-btn link-btn--cream" id="closing-home">回到首页</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
+
+    var scroller = document.querySelector(".closing-scroll");
+    if(scroller) scroller.scrollTop = 0;
+
+    document.getElementById("closing-poster").addEventListener("click", function(){ openPoster(true); });
+    document.getElementById("closing-summary").addEventListener("click", function(){ renderFinalSummary(); });
+    document.getElementById("closing-home").addEventListener("click", function(){ renderIntro(); });
+  }
+
+  /* =========================================================
+     7. 导航 / 状态动作
+     ========================================================= */
+  function goSelect(){
+    state.phase1.status = "in_progress";
+    state.phase1.lastStep = "select";
+    state.phase1.completedAt = null;
+    save();
+    renderSelect();
+  }
+
+  function goRank(){
+    if(!canAdvance()){ renderSelect(); return; }
+    commitLabel();
+    state.phase1.status = "in_progress";
+    state.phase1.lastStep = "rank";
+    state.phase1.completedAt = null;
+    save();
+    renderRank({ instant: false });
+  }
+
+  function goAdjustDomains(){
+    state.phase1.status = "in_progress";
+    state.phase1.lastStep = "select";
+    state.phase1.completedAt = null;
+    save();
+    renderSelect();
+  }
+
+  function resetProgress(){
+    clearTimeout(saveTimer);
+    clearStorage();
+    state = freshState();
+    bootNotice = "";
+    otherTouched = false;
+    studioDomainId = null;
+    studioMode = "C";
+    studioDraftText = "";
+    studioDirection = "";
+    studioTemplateId = null;
+    studioTemplateOffset = 0;
+    clearTimeout(templateRankTimer);
+    dragState = null;
+    renderIntro();
+    showToast("已重新开始");
+  }
+
+  /* =========================================================
+     8. 领域选择交互
+     ========================================================= */
+  function bindSelect(){
+    document.getElementById("back-select").addEventListener("click", function(){
+      commitLabel();
+      save();
+      renderIntro();
+    });
+
+    app.querySelectorAll("[data-domain]").forEach(function(card){
+      card.addEventListener("click", function(){
+        toggleDomain(card.getAttribute("data-domain"), card);
+      });
+    });
+
+    var input = document.getElementById("other-input");
+    if(input){
+      input.addEventListener("input", function(){
+        state.phase1.customLabel = input.value;
+        if(input.value.trim()) otherTouched = true;
+        updateSelectUi();
+        saveSoon();
+      });
+
+      input.addEventListener("focus", function(){
+        if(window.matchMedia && window.matchMedia("(pointer: coarse)").matches){
+          var screen = app.querySelector(".screen");
+          if(screen) screen.classList.add("is-editing");
+          window.setTimeout(function(){
+            try{ input.scrollIntoView({ block: "center", behavior: "smooth" }); }catch(e){}
+          }, 260);
+        }
+      });
+
+      input.addEventListener("blur", function(){
+        var screen = app.querySelector(".screen");
+        if(screen) screen.classList.remove("is-editing");
+        otherTouched = true;
+        var trimmed = normalizeLabel(state.phase1.customLabel);
+        state.phase1.customLabel = trimmed;
+        input.value = trimmed;
+        updateSelectUi();
+        save();
+      });
+
+      input.addEventListener("keydown", function(e){
+        if(e.key === "Enter"){
+          e.preventDefault();
+          input.blur();
+        }
+      });
+    }
+
+    document.getElementById("select-next").addEventListener("click", function(){
+      if(!canAdvance()){ updateSelectUi(); return; }
+      commitLabel();
+      goRank();
+    });
+  }
+
+  function toggleDomain(id, card){
+    var p = state.phase1;
+    var idx = p.selectedDomainIds.indexOf(id);
+    var on = idx < 0;
+
+    if(on) p.selectedDomainIds.push(id);
+    else p.selectedDomainIds.splice(idx, 1);
+
+    p.status = "in_progress";
+    p.lastStep = "select";
+    p.completedAt = null;
+
+    card.classList.toggle("is-selected", on);
+    card.setAttribute("aria-pressed", String(on));
+
+    if(id === "other"){
+      var wrap = document.getElementById("other-input-wrap");
+      if(wrap) wrap.classList.toggle("hidden", !on);
+      otherTouched = false;
+      if(on){
+        var input = document.getElementById("other-input");
+        if(input){
+          var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+          if(!coarse){
+            window.setTimeout(function(){
+              try{ input.focus({ preventScroll: true }); }catch(e){ input.focus(); }
+            }, 40);
+          }else{
+            window.setTimeout(function(){
+              try{ input.scrollIntoView({ block: "center", behavior: "smooth" }); }catch(e){}
+            }, 140);
+          }
+        }
+      }
+    }
+
+    save();
+    updateSelectUi();
+    announce((on ? "已选择：" : "已取消：") + domainName(id));
+  }
+
+  function updateSelectUi(){
+    var p = state.phase1;
+    var n = p.selectedDomainIds.length;
+    var otherOn = p.selectedDomainIds.indexOf("other") !== -1;
+    var check = validateLabel(p.customLabel);
+    var meta = document.getElementById("select-meta");
+    var hint = document.getElementById("select-hint");
+    var next = document.getElementById("select-next");
+    var error = document.getElementById("other-error");
+    var input = document.getElementById("other-input");
+    var valid = n > 0 && (!otherOn || check.ok);
+
+    if(meta) meta.textContent = n > 0 ? "已选 " + n + " 个领域" : "还没有选择领域";
+
+    var text = "";
+    var err = "";
+    var isErr = false;
+
+    if(n === 0){
+      text = "至少选择 1 个领域";
+      isErr = true;
+    }else if(otherOn && !check.ok){
+      if(check.reason === "duplicate") text = "「其它」不能与已有领域重名";
+      else if(check.reason === "long") text = "「其它」最多 " + MAX_LABEL + " 个字";
+      else text = "请填写「其它」领域名称";
+      isErr = true;
+      if(otherTouched || normalizeLabel(p.customLabel)) err = check.message;
+    }else{
+      text = "选好后，下一步为它们排序";
+    }
+
+    if(hint){
+      hint.textContent = text;
+      hint.classList.toggle("is-error", isErr);
+    }
+    if(next) next.disabled = !valid;
+    if(error) error.textContent = err;
+    if(input){
+      input.setAttribute("aria-invalid", String(!!(otherOn && !check.ok && (otherTouched || normalizeLabel(p.customLabel)))));
+    }
+  }
+
+  /* =========================================================
+     9. 排序交互
+     ========================================================= */
+  function bindRank(){
+    document.getElementById("back-rank").addEventListener("click", function(){
+      state.phase1.lastStep = "select";
+      save();
+      renderSelect();
+    });
+
+    document.getElementById("rank-done").addEventListener("click", function(){
+      enterWorkshop();
+    });
+
+    app.querySelectorAll(".rank-move").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        moveDomain(btn.getAttribute("data-id"), btn.getAttribute("data-move"));
+      });
+    });
+
+    setupDrag();
+  }
+
+  function moveDomain(id, dir){
+    var ids = state.phase1.selectedDomainIds;
+    var from = ids.indexOf(id);
+    var to = from + (dir === "up" ? -1 : 1);
+    if(from < 0 || to < 0 || to >= ids.length) return;
+
+    moveItem(ids, from, to);
+    state.phase1.status = "in_progress";
+    state.phase1.lastStep = "rank";
+    state.phase1.completedAt = null;
+    save();
+
+    var scroller = document.getElementById("rank-scroll");
+    var scrollTop = scroller ? scroller.scrollTop : 0;
+    focusAfterRender = { id: id, dir: dir };
+    renderRank({ scrollTop: scrollTop, instant: true });
+    announce(domainName(id) + "已移动到第 " + (to + 1) + " 位");
+  }
+
+  function setupDrag(){
+    var list = document.getElementById("rank-list");
+    var scroller = document.getElementById("rank-scroll");
+    if(!list || !scroller) return;
+    var rows = Array.prototype.slice.call(list.querySelectorAll(".rank-row"));
+    if(rows.length < 2) return;
+
+    rows.forEach(function(row, index){
+      var handle = row.querySelector(".drag-handle");
+      if(!handle) return;
+      handle.addEventListener("pointerdown", function(e){
+        startDrag(e, handle, row, index);
+      });
+    });
+  }
+
+  function startDrag(e, handle, row, index){
+    if(dragState) return;
+    if(!e.isPrimary) return;
+    if(e.pointerType === "mouse" && e.button !== 0) return;
+
+    var list = document.getElementById("rank-list");
+    var scroller = document.getElementById("rank-scroll");
+    if(!list || !scroller) return;
+
+    var rows = Array.prototype.slice.call(list.querySelectorAll(".rank-row"));
+    var scrollerRect = scroller.getBoundingClientRect();
+    var listStyle = window.getComputedStyle(list);
+    var gap = parseFloat(listStyle.rowGap || listStyle.gap || "0") || 0;
+    var mids = rows.map(function(r){
+      var rect = r.getBoundingClientRect();
+      return rect.top - scrollerRect.top + scroller.scrollTop + rect.height / 2;
+    });
+    var rowRect = row.getBoundingClientRect();
+
+    dragState = {
+      handle: handle,
+      row: row,
+      index: index,
+      rows: rows,
+      list: list,
+      scroller: scroller,
+      startY: e.clientY,
+      startScrollTop: scroller.scrollTop,
+      lastY: e.clientY,
+      rowHeight: rowRect.height,
+      gap: gap,
+      mids: mids,
+      active: false,
+      targetIndex: index,
+      pointerId: e.pointerId,
+      raf: 0
+    };
+
+    window.addEventListener("pointermove", onDragMove, { passive: false });
+    window.addEventListener("pointerup", onDragEnd);
+    window.addEventListener("pointercancel", onDragCancel);
+
+    try{ handle.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  }
+
+  function onDragMove(e){
+    var d = dragState;
+    if(!d || e.pointerId !== d.pointerId) return;
+
+    var dy = e.clientY - d.startY;
+    if(!d.active){
+      if(Math.abs(dy) < 5) return;
+      d.active = true;
+      d.row.classList.add("is-dragging");
+      d.list.classList.add("is-dragging-list");
+      document.body.classList.add("is-reordering");
+    }
+
+    d.lastY = e.clientY;
+    e.preventDefault();
+    updateDragVisual();
+    startAutoScroll();
+  }
+
+  function updateDragVisual(){
+    var d = dragState;
+    if(!d || !d.active) return;
+
+    var scrollerTop = d.scroller.getBoundingClientRect().top;
+    var scrollDelta = d.scroller.scrollTop - d.startScrollTop;
+    var delta = (d.lastY - d.startY) + scrollDelta;
+    d.row.style.transform = "translateY(" + delta + "px)";
+
+    var pointerContentY = d.lastY - scrollerTop + d.scroller.scrollTop;
+    d.targetIndex = computeTargetIndex(d.mids, d.index, pointerContentY);
+    var shift = d.rowHeight + d.gap;
+
+    d.rows.forEach(function(el, i){
+      if(i === d.index) return;
+      var offset = 0;
+      if(d.index < d.targetIndex && i > d.index && i <= d.targetIndex) offset = -shift;
+      else if(d.index > d.targetIndex && i >= d.targetIndex && i < d.index) offset = shift;
+      el.style.transform = offset ? "translateY(" + offset + "px)" : "";
+    });
+  }
+
+  function startAutoScroll(){
+    var d = dragState;
+    if(!d || !d.active || d.raf) return;
+
+    var step = function(){
+      var cur = dragState;
+      if(!cur || !cur.active){
+        if(cur) cur.raf = 0;
+        return;
+      }
+
+      var rect = cur.scroller.getBoundingClientRect();
+      var edge = 72;
+      var speed = 0;
+
+      if(cur.lastY < rect.top + edge){
+        var upRatio = (rect.top + edge - cur.lastY) / edge;
+        speed = -Math.min(16, 3 + 13 * upRatio);
+      }else if(cur.lastY > rect.bottom - edge){
+        var downRatio = (cur.lastY - (rect.bottom - edge)) / edge;
+        speed = Math.min(16, 3 + 13 * downRatio);
+      }
+
+      if(speed !== 0){
+        var before = cur.scroller.scrollTop;
+        cur.scroller.scrollTop = before + speed;
+        if(cur.scroller.scrollTop !== before) updateDragVisual();
+      }
+
+      cur.raf = window.requestAnimationFrame(step);
+    };
+
+    d.raf = window.requestAnimationFrame(step);
+  }
+
+  function onDragEnd(e){
+    var d = dragState;
+    if(!d) return;
+    if(e && e.pointerId !== undefined && e.pointerId !== d.pointerId) return;
+
+    var wasActive = d.active;
+    var from = d.index;
+    var to = d.targetIndex;
+    var scrollTop = d.scroller.scrollTop;
+    var movedId = state.phase1.selectedDomainIds[from];
+    var movedName = domainName(movedId);
+
+    cleanupDrag();
+
+    if(wasActive && to !== from && to >= 0 && to < state.phase1.selectedDomainIds.length){
+      moveItem(state.phase1.selectedDomainIds, from, to);
+      state.phase1.status = "in_progress";
+      state.phase1.lastStep = "rank";
+      state.phase1.completedAt = null;
+      save();
+      renderRank({ scrollTop: scrollTop, instant: true });
+      announce(movedName + "已移动到第 " + (to + 1) + " 位");
+    }
+  }
+
+  function onDragCancel(e){
+    if(!dragState) return;
+    if(e && e.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
+    cleanupDrag();
+  }
+
+  function cleanupDrag(){
+    var d = dragState;
+    if(!d) return;
+    dragState = null;
+
+    if(d.raf) window.cancelAnimationFrame(d.raf);
+    d.rows.forEach(function(el){ el.style.transform = ""; });
+    if(d.row) d.row.classList.remove("is-dragging");
+    if(d.list) d.list.classList.remove("is-dragging-list");
+    document.body.classList.remove("is-reordering");
+
+    window.removeEventListener("pointermove", onDragMove);
+    window.removeEventListener("pointerup", onDragEnd);
+    window.removeEventListener("pointercancel", onDragCancel);
+
+    try{ d.handle.releasePointerCapture(d.pointerId); }catch(err){}
+  }
+
+  window.addEventListener("blur", function(){
+    if(dragState) cleanupDrag();
+  });
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden && dragState) cleanupDrag();
+  });
+
+  /* =========================================================
+     10. 重新开始确认
+     ========================================================= */
+  function openRestartModal(){
+    closeModal(true);
+    modalReturnFocus = document.activeElement;
+
+    var wrap = document.createElement("div");
+    wrap.className = "modal-backdrop";
+    wrap.innerHTML =
+      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">' +
+        '<h3 id="modal-title">重新开始？</h3>' +
+        '<p>这会清空领域选择、排序、收集的问题和已选定的十二问，且无法恢复。</p>' +
+        '<div class="modal-actions">' +
+          '<button type="button" class="btn btn--ghost" data-modal-cancel>取消</button>' +
+          '<button type="button" class="btn btn--deep" data-modal-confirm>重新开始</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(wrap);
+    window.requestAnimationFrame(function(){ wrap.classList.add("is-open"); });
+
+    var cancel = wrap.querySelector("[data-modal-cancel]");
+    var confirm = wrap.querySelector("[data-modal-confirm]");
+    if(cancel) cancel.focus();
+
+    wrap.addEventListener("click", function(e){
+      if(e.target === wrap) closeModal();
+    });
+    if(cancel) cancel.addEventListener("click", function(){ closeModal(); });
+    if(confirm) confirm.addEventListener("click", function(){
+      closeModal(true);
+      resetProgress();
+    });
+
+    wrap.addEventListener("keydown", function(e){
+      if(e.key === "Escape"){
+        e.preventDefault();
+        closeModal();
+        return;
+      }
+      if(e.key === "Tab"){
+        var btns = Array.prototype.slice.call(wrap.querySelectorAll("button"));
+        if(!btns.length) return;
+        var first = btns[0];
+        var last = btns[btns.length - 1];
+        if(e.shiftKey && document.activeElement === first){
+          e.preventDefault();
+          last.focus();
+        }else if(!e.shiftKey && document.activeElement === last){
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+  }
+
+  function closeModal(immediate){
+    var wrap = document.querySelector(".modal-backdrop");
+    if(!wrap) return;
+    wrap.classList.remove("is-open");
+    if(immediate){
+      wrap.remove();
+    }else{
+      window.setTimeout(function(){ wrap.remove(); }, 220);
+    }
+    if(!immediate && modalReturnFocus && document.contains(modalReturnFocus)){
+      try{ modalReturnFocus.focus(); }catch(e){}
+    }
+    modalReturnFocus = null;
+  }
+
+  /* =========================================================
+     11. 启动
+     ========================================================= */
+  var loaded = readStoredState();
+  state = loaded.state;
+  bootNotice = loaded.notice;
+  renderIntro();
+})();
+</script>
+</body>
+</html>
